@@ -10,12 +10,12 @@
 </p>
 
 <p align="center">
-  <strong><a href="apk/Gastoskwela-v1.3.2-debug.apk?raw=true">Download v1.3.2 debug APK</a></strong> ·
+  <strong><a href="apk/Gastoskwela-v1.3.3-debug.apk?raw=true">Download v1.3.3 debug APK</a></strong> ·
   <a href="screenshots/README.md">View all 15 screens</a> ·
   <a href="#build-and-test">Build and test</a>
 </p>
 
-<p align="center">Android 8.0+ (API 26) · Build 7 · 7.8 MiB · No account required</p>
+<p align="center">Android 8.0+ (API 26) · Build 8 · 7.8 MiB · No account required</p>
 
 | Home | Add expense | Reports |
 | :---: | :---: | :---: |
@@ -23,33 +23,33 @@
 
 The screenshots use sample records. With **₱2,000 received** and **₱760 spent**, Home shows **₱1,240 left**. The ₱120 spent today is already included in that ₱760. Tap a screenshot to see it at full size.
 
-## What’s new in v1.3.2
+## What’s new in v1.3.3
 
-A gray-and-white kitten in a graduation cap replaces the coin mascot on the [app icon](documentation/gastoskwela-logo.png), [splash screen](screenshots/01-splash.png), and balance cards. Watch the kitten [smile](screenshots/03-check-balance.png) and [wink](screenshots/04-spending-insights.png) during setup. The app keeps its light theme even when your phone uses dark mode.
+The [splash screen](screenshots/01-splash.png) now scales the kitten and Gastoskwela name together. This fixes a launch issue where smaller Android icon areas could cut off the kitten’s face and hide the app name.
 
 ## Install or update
 
-1. Download [Gastoskwela-v1.3.2-debug.apk](apk/Gastoskwela-v1.3.2-debug.apk?raw=true) on your Android device.
+1. Download [Gastoskwela-v1.3.3-debug.apk](apk/Gastoskwela-v1.3.3-debug.apk?raw=true) on your Android device.
 2. Open the file. If Android prompts you, allow the browser or file manager you used to install the APK.
-3. Choose **Install** for a new installation or **Update** if you have the repository’s v1.2.1, v1.3.0, or v1.3.1 build. These builds share the v1.3.2 signing certificate.
+3. Choose **Install** for a new installation or **Update** if you have the repository’s v1.2.1, v1.3.0, v1.3.1, or v1.3.2 build. These builds share the v1.3.3 signing certificate.
 
-**Upgrading from v1.2.0?** That APK uses a different signing certificate. Try v1.3.2 on a separate device or emulator if you need to keep your existing records. Uninstalling Gastoskwela can erase them.
+**Upgrading from v1.2.0?** That APK uses a different signing certificate. Try v1.3.3 on a separate device or emulator if you need to keep your existing records. Uninstalling Gastoskwela can erase them.
 
 <details>
-<summary>Verify the v1.3.2 APK download</summary>
+<summary>Verify the v1.3.3 APK download</summary>
 
 Run the command for your system from the folder containing the downloaded file.
 
 | System | Command |
 | --- | --- |
-| Linux | `sha256sum Gastoskwela-v1.3.2-debug.apk` |
-| macOS | `shasum -a 256 Gastoskwela-v1.3.2-debug.apk` |
-| Windows PowerShell | `Get-FileHash .\Gastoskwela-v1.3.2-debug.apk -Algorithm SHA256` |
+| Linux | `sha256sum Gastoskwela-v1.3.3-debug.apk` |
+| macOS | `shasum -a 256 Gastoskwela-v1.3.3-debug.apk` |
+| Windows PowerShell | `Get-FileHash .\Gastoskwela-v1.3.3-debug.apk -Algorithm SHA256` |
 
 The SHA-256 value should match the following checksum, ignoring letter case.
 
 ```text
-fbf9470904f061d93b54dec5681db30dbff400cd674325713136b72b56d0b961
+409637848292884ca2467afa517841eb3aed634c603eca32d8c12252ca324348
 ```
 
 </details>
@@ -94,17 +94,17 @@ Open the project in Android Studio or run the included Gradle wrapper from the r
 
 The wrapper writes the debug APK to `app/build/outputs/apk/debug/app-debug.apk`. To refresh the gallery, follow the [screenshot instructions](screenshots/README.md#regenerate-the-screenshots).
 
-### Verification for v1.3.2
+### Verification for v1.3.3
 
 | Check | Result |
 | --- | --- |
 | Debug APK | Built and signature verified |
-| Local tests | 25 passed, including Robolectric tests on API 35 |
+| Local tests | 26 passed, including Robolectric tests on API 35 |
 | Android lint | No issues found |
 | Screenshots | [15 screens and two compact phone views](screenshots/README.md) |
 | Instrumented tests | Test APK built. Device and emulator tests have not been run for this build. |
 
-The local tests cover setup retries, database migration, date changes, peso calculations, draft restoration, quick add, report filters, and scrolling through 5,000 expenses. They also check the launcher artwork, splash screen, and kitten on each onboarding page.
+The local tests cover setup retries, database migration, date changes, peso calculations, draft restoration, quick add, report filters, and scrolling through 5,000 expenses. They also check the launcher artwork, the splash screen at eight icon sizes, and the kitten on each onboarding page.
 
 ## Project files
 

@@ -1,7 +1,14 @@
-<!-- Center the portrait and wordmark inside Android's 192dp splash safe area. -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:width="126dp" android:height="126dp" android:gravity="top|center_horizontal"
-        android:top="60dp" android:drawable="@drawable/ic_brand" />
-    <item android:width="192dp" android:height="192dp" android:gravity="center"
-        android:drawable="@drawable/ic_baon_wordmark" />
+<!-- Scale both layers with the system's actual bounds. Stack padding so the
+     portrait's insets never offset the wordmark. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"
+    android:paddingMode="stack">
+    <!-- Leave room for pixel rounding inside the circular splash mask. -->
+    <item android:width="288dp" android:height="288dp" android:gravity="fill">
+        <inset android:drawable="@drawable/ic_brand"
+            android:insetLeft="29%" android:insetRight="29%"
+            android:insetTop="21.75%" android:insetBottom="36.25%" />
+    </item>
+    <item android:width="288dp" android:height="288dp" android:gravity="fill">
+        <inset android:drawable="@drawable/ic_baon_wordmark" android:inset="17.3%" />
+    </item>
 </layer-list>

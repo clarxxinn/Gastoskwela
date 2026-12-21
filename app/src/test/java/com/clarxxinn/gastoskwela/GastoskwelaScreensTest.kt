@@ -127,19 +127,62 @@ class GastoskwelaScreensTest {
         assertTrue(pixels > 1000)
     }
 
+    private fun renderSplash(size: Int): Bitmap {
+        val result = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        requireNotNull(context.getDrawable(R.drawable.ic_gastoskwela_splash)).apply {
+            setBounds(0, 0, size, size)
+            draw(Canvas(result))
+        }
+        return result
+    }
+
+    @Test
+    @Config(qualifiers = "w380dp-h818dp-xxhdpi")
+    fun splashFitsSmallAndFullSizeSystemIcons() {
+        // Launchers may supply smaller bounds than the standard 288dp splash canvas.
+        for (size in listOf(216, 288, 324, 432, 486, 576, 720, 864)) {
+            val splash = renderSplash(size)
+            if (size == 486) {
+                val preview = Bitmap.createBitmap(912, 2026, Bitmap.Config.ARGB_8888)
+                preview.eraseColor(context.getColor(R.color.purple_primary))
+                Canvas(preview).drawBitmap(splash, (preview.width - size) / 2f, (preview.height - size) / 2f, null)
+                preview.save("splash-compact")
+            }
+            val center = (size - 1) / 2.0
+            val radius = size / 3.0
+            var left = size
+            var right = 0
+            var namePixels = 0
+            for (y in 0 until size) for (x in 0 until size) {
+                val pixel = splash.getPixel(x, y)
+                if (pixel ushr 24 == 0) continue
+                val dx = x - center
+                val dy = y - center
+                if (dx * dx + dy * dy > radius * radius) {
+                    error("Splash cropped at ($x, $y) on a ${size}px canvas")
+                }
+                if (y > size * .66 && pixel == android.graphics.Color.WHITE) {
+                    namePixels++
+                    left = minOf(left, x)
+                    right = maxOf(right, x)
+                }
+            }
+            assertTrue("Missing wordmark at ${size}px", namePixels > size * size / 200)
+            assertTrue("Incomplete wordmark at ${size}px", left < size * .29 && right > size * .71)
+            // Sample the eyes and nose below the cap to catch partial portraits.
+            fun checkFeature(x: Double, y: Double) {
+                assertEquals("Missing kitten detail at ${size}px", 0xff071d39.toInt(),
+                    splash.getPixel((size * x).toInt(), (size * y).toInt()))
+            }
+            checkFeature(.422, .45)
+            checkFeature(.553, .484)
+            checkFeature(.481, .492)
+        }
+    }
+
     @Test
     fun launchAndSetup() {
-        val splash = Bitmap.createBitmap(288, 288, Bitmap.Config.ARGB_8888)
-        context.getDrawable(R.drawable.ic_gastoskwela_splash)!!.apply {
-            setBounds(0, 0, 288, 288)
-            draw(Canvas(splash))
-        }
-        var pixels = 0
-        for (x in 0..287) for (y in 0..287) if (splash.getPixel(x, y) ushr 24 != 0) {
-            pixels++
-            assertTrue((x - 143.5) * (x - 143.5) + (y - 143.5) * (y - 143.5) <= 96 * 96)
-        }
-        assertTrue(pixels > 1000)
+        val splash = renderSplash(288)
         // Rounded square corners extend beyond the inscribed circle.
         assertEquals(context.getColor(R.color.sun), splash.getPixel(95, 74))
         assertEquals(0, splash.getPixel(81, 60))
