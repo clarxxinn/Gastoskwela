@@ -1,45 +1,44 @@
-# 🎓 Gastoskwela 1.2.1
+# Gastoskwela · Baon Club
 
-*Track your gastos, manage your allowance.*
+Gastoskwela is an offline Android budget tracker for students. Record your baon, log a jeepney ride or lunch, and see how much you have left in Philippine pesos (₱). Your records stay on your device in a Room database.
 
-Gastoskwela is an offline Android budget tracker for students. Record your baon and expenses in Philippine pesos (₱), check your remaining balance, and compare spending across days, weeks, months, or years. Room stores your records on the device.
+**Version 1.3.0 · Build 5 · Android 8.0+ (API 26)**
 
-**Android 8.0+ (API 26) · Version 1.2.1 · Version code 4**
+[Download the 1.3.0 debug APK](https://github.com/clarxxinn/Gastoskwela/raw/refs/heads/main/apk/Gastoskwela-v1.3.0-debug.apk) · [Browse all 15 screens and dark mode](screenshots/README.md) · [Previous release](https://github.com/clarxxinn/Gastoskwela/releases/tag/v1.2.1)
 
-[Download the 1.2.1 debug APK](https://github.com/clarxxinn/Gastoskwela/raw/refs/heads/main/apk/Gastoskwela-v1.2.1-debug.apk) · [Previous tagged release (1.2.0)](https://github.com/clarxxinn/Gastoskwela/releases/tag/v1.2.0)
+| Home | Add expense | Reports |
+| :---: | :---: | :---: |
+| [![Balance, quick add shortcuts, today’s spending, and recent purchases](screenshots/07-home.png)](screenshots/07-home.png) | [![Expense form with eight categories and a payment picker](screenshots/09-add-expense.png)](screenshots/09-add-expense.png) | [![Seven-day spending chart and category shares](screenshots/15-reports.png)](screenshots/15-reports.png) |
 
-## Install the debug build
+*Rendered from the Android app with sample transactions.*
 
-> **Already using Gastoskwela?** This APK uses a different signing key from the previous 1.2.0 debug APK. Android will block an in-place update between them. Use a separate device or emulator to try this build. Uninstalling your current app can erase your records.
+## What’s new in Baon Club
 
-1. Download [Gastoskwela-v1.2.1-debug.apk](apk/Gastoskwela-v1.2.1-debug.apk) on an Android device.
-2. Open the file. If prompted, allow installation from the app you used to open it.
-3. Launch Gastoskwela and choose an allowance preset or enter a custom amount and source.
+The redesign brings a coin mascot, Nunito type, and Lucide icons to all 15 screens. A yellow balance card and purple actions stay consistent across the app. The theme follows your device’s light or dark appearance.
 
-The APK was built from [`977e55a`](https://github.com/clarxxinn/Gastoskwela/commit/977e55af69c3796132fa71f396a7a8c93a0ee23b). To verify your download, compare its SHA-256 checksum with the value below.
+- **Set up your baon.** Pick a daily, weekly, or monthly preset, enter a custom amount with its source and date, or skip setup. A preset records one initial allowance.
+- **Log a purchase quickly.** Tap Pagkain, Pamasahe, School, or Load on Home to open a form with the category selected. The full picker also includes Groceries, Projects, Subs, and Others.
+- **Check your balance privately.** Tap the eye on Home or Allowance to hide amounts across the main screens. Tap it again to reveal them.
+- **Find and edit records.** The Expenses screen groups purchases by day and shows daily totals. Filter by category or search descriptions, payment methods, notes, and dates. Tap a record to edit or delete it.
+- **Compare spending.** History and Reports share Today, 7 days, 30 days, and Year controls. History shows opening and closing balances. Tap a category in Reports to see its expenses.
+
+Future-dated records appear as **Scheduled** in the lists. They count toward balances and reports when their date arrives.
+
+## Install or update
+
+1. Download [Gastoskwela-v1.3.0-debug.apk](apk/Gastoskwela-v1.3.0-debug.apk) on your Android device.
+2. Open the APK. If Android asks, allow installation from the app you used to open it.
+3. Choose **Update** if you have the repository’s 1.2.1 build, or **Install** for a new installation.
+
+The 1.3.0 and 1.2.1 APKs in this repository use the same signing certificate. The 1.2.0 APK uses a different certificate. If Android reports a signature conflict, use a separate device or emulator to try Baon Club. **Uninstalling Gastoskwela can erase your local records.**
+
+### Verify the APK
+
+The debug APK was built from [`c52cc23`](https://github.com/clarxxinn/Gastoskwela/commit/c52cc23d8e57ee0bf81fe7f4b7d82d959f00e7e6). Compare your download’s SHA-256 checksum with the value below.
 
 ```text
-3482e070dea5b590016947a0c3078df98b4851f799935fd4bb80e4e464936680
+bf4372f7de39669120833350b34903bb0dccc83f3acd0965d6c012bd246cf4f9
 ```
-
-## What changed in 1.2.1
-
-- **Setup retries are safe.** Room saves the first allowance and setup completion together. The database migration preserves existing records and recognizes earlier setup entries.
-- **Scheduled entries stay separate.** Future expenses and allowances are marked **Scheduled** in the record lists. Home, History, and Reports count them when their date arrives.
-- **Balances refresh at midnight.** The app also responds to clock and time zone changes. If you selected a past period, it stays selected.
-- **Totals stay accurate.** Balances, period summaries, and charts add centavos exactly, even when the total exceeds the storage limit of a single record.
-- **Long lists reuse rows.** Expenses, Allowance, and History use RecyclerView. Expense searches run in the background.
-- **Categories agree across screens.** Older names such as Food and Pagkain count toward one category in filters and reports.
-- **Setup transitions use the AndroidX animation API.** The build also uses Gradle 9.9.4.
-
-## Using Gastoskwela
-
-| Screen | What you can do |
-| --- | --- |
-| Home | Check your remaining balance, today’s spending, budget progress, and recent purchases. Open the add forms from Quick Actions. |
-| Expenses | Search by description, payment method, notes, category, or date. Filter by category, tap a record to edit it, or long-press to delete it. |
-| Allowance | Record money received and review opening balances, income, expenses, and remaining funds in History. |
-| Reports | Select a date and period to compare spending with the previous period, see category shares, and explore trends. |
 
 ## Build and test
 
@@ -59,40 +58,33 @@ On Windows PowerShell, run the following inside the cloned repository.
 
 The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. To run the instrumented tests, start an Android emulator or connect a test device and run `sh gradlew :app:connectedDebugAndroidTest` or `.\gradlew.bat :app:connectedDebugAndroidTest`.
 
-### Verification for 1.2.1
+### Verification for 1.3.0
 
 | Check | Result |
 | --- | --- |
-| Clean debug build | Passed |
-| Local tests | 20 passed, including Robolectric tests on API 35 |
+| Debug APK | Built and signature verified |
+| Local tests | 23 passed, including Robolectric tests on API 35 |
 | Android lint | No issues found |
-| Instrumented tests | Test APK built. The eight device tests still need a device or emulator. |
+| Screenshot coverage | [15 screens and two compact dark-mode views](screenshots/README.md) |
+| Instrumented tests | Test APK built. Device and emulator tests have not been run for this build. |
 
-The local suite covers setup retries, database migration, date changes, balance calculations, peso input, category aliases, expense editing, draft restoration, and scrolling through 5,000 expenses. The device suite also checks the splash icon mask and layouts on compact phones, landscape windows, and tablets.
-
-## Screenshots
-
-The [screenshot gallery](screenshots/) shows an earlier build. The launch screen and some layouts have since changed.
-
-<details>
-<summary>View the original ten-screen overview</summary>
-
-![Onboarding, allowance setup, dashboard, expenses, allowance history, and reports](screenshots/Gastoskwela%20Mobile%20App%20UI%20Screenshots.png)
-
-</details>
+The local suite covers setup retries, database migration, date changes, peso calculations, draft restoration, quick add, report filters, and scrolling through 5,000 expenses.
 
 ## Project structure
 
 | Path | Contents |
 | --- | --- |
 | [apk](apk/) | Versioned debug builds |
-| [app/src/main](app/src/main/) | Kotlin source, Android manifest, layouts, icons, and strings |
+| [screenshots](screenshots/README.md) | Baon Club gallery and instructions for regenerating the images |
+| [app/src/main](app/src/main/) | Kotlin source, Android manifest, XML layouts, and design resources |
 | [app/src/test](app/src/test/) | Local JVM and Robolectric tests |
 | [app/src/androidTest](app/src/androidTest/) | Device and emulator tests |
-| [gradle](gradle/) | Gradle wrapper configuration and dependency versions |
-| [documentation](documentation/) | Mobile Application Development project documentation |
+| [gradle](gradle/) | Gradle wrapper and dependency versions |
+| [documentation](documentation/) | Project documentation and original wireframe |
 
-## 👨‍💻 Project Team Members
+The app bundles [Nunito](app/src/main/assets/licenses/Nunito.txt) under the SIL Open Font License and [Lucide icons](app/src/main/assets/licenses/Lucide.txt) under the licenses included with the icon set.
+
+## Project team
 
 Gastoskwela is a group final project for Mobile Application Development.
 
@@ -105,8 +97,6 @@ Gastoskwela is a group final project for Mobile Application Development.
 | Maxwell Alfaro | — |
 
 ### GitHub Contributors
-
-The following team members have recorded contributions in the repository's Git history:
 
 - [Rainier James Rodiel (@clarxxinn)](https://github.com/clarxxinn)
 - [Raeven Perez (@raemprz)](https://github.com/raemprz)
