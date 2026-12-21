@@ -3,37 +3,39 @@ package com.clarxxinn.gastoskwela.fragments
 import android.app.DatePickerDialog
 import android.content.Intent
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
-import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityOptionsCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.RecyclerView
 import com.clarxxinn.gastoskwela.AddExpenseActivity
 import com.clarxxinn.gastoskwela.R
 import com.clarxxinn.gastoskwela.data.Expense
 import com.clarxxinn.gastoskwela.data.GastoskwelaDatabase
+import com.clarxxinn.gastoskwela.utils.ExpenseCategories
 import com.clarxxinn.gastoskwela.utils.MoneyUtils
+import com.clarxxinn.gastoskwela.utils.calendarDay
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.YearMonth
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
 
 class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
 
@@ -47,18 +49,8 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
         database.expenseDao()
     }
 
-    private val categories = listOf(
-        "Food",
-        "Transportation",
-        "Subscriptions",
-        "Groceries",
-        "Load/Internet",
-        "Others"
-    )
-
-    private var allExpenses: List<Expense> = emptyList()
-    private var searchQuery = ""
-    private var selectedFilter = "All"
+    private val categories = ExpenseCategories.choices
+    private val search = MutableStateFlow(ExpenseSearch())
 
     override fun onViewCreated(
         view: View,
@@ -85,41 +77,48 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
             startActivity(intent, options.toBundle())
         }
 
-        val searchInput = view.findViewById<TextInputEditText>(
-            R.id.etSearchExpenses
+        val list = view.findViewById<RecyclerView>(R.id.transactionList)
+        val header = layoutInflater.inflate(R.layout.header_expenses, list, false)
+        val adapter = TransactionAdapter(
+            edit = { showExpenseDialog((it as TransactionRow.Purchase).expense) },
+            delete = { confirmDelete((it as TransactionRow.Purchase).expense) }
         )
+        adapter.attach(list, header)
 
-        searchInput.addTextChangedListener(object : TextWatcher {
+        val input = header.findViewById<TextInputEditText>(R.id.etSearchExpenses)
+        val chips = header.findViewById<ChipGroup>(R.id.expenseFilterGroup)
+        val filters = mapOf(
+            R.id.chipFood to "Food",
+            R.id.chipTransportation to "Transportation",
+            R.id.chipSubscriptions to "Subscriptions",
+            R.id.chipGroceries to "Groceries",
+            R.id.chipLoadData to "Load/Internet",
+            R.id.chipOthers to "Others"
+        )
+        input.setText(savedInstanceState?.getString("search") ?: search.value.text)
+        val selected = savedInstanceState?.getString("filter") ?: search.value.category
+        chips.check(filters.entries.find { it.value == selected }?.key ?: R.id.chipAllExpenses)
+        fun updateSearch() {
+            search.value = ExpenseSearch(input.text.toString().trim(), filters[chips.checkedChipId])
+        }
+        updateSearch()
+        input.doAfterTextChanged { updateSearch() }
+        chips.setOnCheckedStateChangeListener { _, _ -> updateSearch() }
 
-            override fun beforeTextChanged(
-                s: CharSequence?,
-                start: Int,
-                count: Int,
-                after: Int
-            ) = Unit
-
-            override fun onTextChanged(
-                s: CharSequence?,
-                start: Int,
-                before: Int,
-                count: Int
-            ) {
-                searchQuery = s?.toString()?.trim().orEmpty()
-                renderExpenses(view)
-            }
-
-            override fun afterTextChanged(s: Editable?) = Unit
-        })
-
-        setupCategoryFilters(view)
-
+        val count = header.findViewById<TextView>(R.id.tvExpenseCount)
+        val empty = header.findViewById<TextView>(R.id.tvEmptyExpenses)
         viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(
-                Lifecycle.State.STARTED
-            ) {
-                expenseDao.getAllExpenses().collect { expenses ->
-                    allExpenses = expenses
-                    renderExpenses(view)
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(expenseDao.getAllExpenses(), search, requireContext().calendarDay()) {
+                    expenses, query, today ->
+                    expenses to query.results(expenses, today)
+                }.flowOn(Dispatchers.Default).conflate().collect { (expenses, results) ->
+                    count.text = resources.getQuantityString(
+                        R.plurals.record_count, results.count, results.count
+                    )
+                    empty.visibility = if (results.count == 0) View.VISIBLE else View.GONE
+                    empty.setText(if (results.noRecords) R.string.expense_prompt else R.string.no_expense_matches)
+                    adapter.submitList(results.rows)
                     editor.restore { id ->
                         expenses.find { it.id == id }?.let { showExpenseDialog(it) }
                     }
@@ -130,271 +129,9 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
 
     override fun onSaveInstanceState(outState: Bundle) {
         editor.save(outState)
+        outState.putString("search", search.value.text)
+        outState.putString("filter", search.value.category)
         super.onSaveInstanceState(outState)
-    }
-
-    private fun setupCategoryFilters(view: View) {
-
-        val chipGroup = view.findViewById<ChipGroup>(
-            R.id.expenseFilterGroup
-        )
-
-        // Use the original XML chips and styling.
-        chipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
-
-            selectedFilter = when (checkedIds.firstOrNull()) {
-                R.id.chipFood -> "Pagkain"
-                R.id.chipTransportation -> "Pamasahe"
-                R.id.chipSubscriptions -> "Subscriptions"
-                R.id.chipGroceries -> "Groceries"
-                R.id.chipLoadData -> "Load/Data"
-                R.id.chipOthers -> "Others"
-                else -> "All"
-            }
-
-            renderExpenses(view)
-        }
-    }
-
-    private fun matchesFilter(expense: Expense): Boolean {
-
-        return when (selectedFilter) {
-
-            "Pagkain" ->
-                expense.category in listOf(
-                    "Food",
-                    "Pagkain"
-                )
-
-            "Pamasahe" ->
-                expense.category in listOf(
-                    "Transportation",
-                    "Pamasahe"
-                )
-
-            "Subscriptions" ->
-                expense.category == "Subscriptions"
-
-            "Groceries" ->
-                expense.category == "Groceries"
-
-            "Load/Data" ->
-                expense.category in listOf(
-                    "Load/Internet",
-                    "Load/Data"
-                )
-
-            "Others" ->
-                expense.category in listOf(
-                    "Others",
-                    "Miscellaneous"
-                )
-
-            else -> true
-        }
-    }
-
-    private fun displayCategory(category: String): String {
-
-        return when (category) {
-            "Food" -> "Pagkain"
-            "Transportation" -> "Pamasahe"
-            "Load/Internet" -> "Load/Data"
-            else -> category
-        }
-    }
-
-    private fun categoryIcon(category: String): Int {
-
-        return when (category) {
-
-            "Food", "Pagkain" ->
-                R.drawable.ic_expense_food
-
-            "Transportation", "Pamasahe" ->
-                R.drawable.ic_expense_transport
-
-            "Groceries" ->
-                R.drawable.ic_expense_groceries
-
-            "Subscriptions" ->
-                R.drawable.ic_expense_subscriptions
-
-            "School Supplies", "School" ->
-                R.drawable.ic_expense_supplies
-
-            "Projects" ->
-                R.drawable.ic_expense_projects
-
-            "Load/Internet", "Load/Data" ->
-                R.drawable.ic_expense_load
-
-            "Others", "Miscellaneous" ->
-                R.drawable.ic_expense_misc
-
-            else ->
-                R.drawable.ic_expense_misc
-        }
-    }
-
-    private fun renderExpenses(view: View) {
-
-        val container = view.findViewById<LinearLayout>(
-            R.id.expenseListContainer
-        )
-
-        val emptyText = view.findViewById<TextView>(
-            R.id.tvEmptyExpenses
-        )
-
-        val countText = view.findViewById<TextView>(
-            R.id.tvExpenseCount
-        )
-
-        container.removeAllViews()
-
-        val filtered = allExpenses
-            .filter { expense ->
-
-                matchesFilter(expense) &&
-                        (
-                                expense.description.contains(
-                                    searchQuery,
-                                    ignoreCase = true
-                                ) ||
-                                        expense.category.contains(
-                                            searchQuery,
-                                            ignoreCase = true
-                                        ) ||
-                                        displayCategory(expense.category).contains(
-                                            searchQuery,
-                                            ignoreCase = true
-                                        ) ||
-                                        expense.notes.contains(
-                                            searchQuery,
-                                            ignoreCase = true
-                                        ) ||
-                                        expense.paymentMethod.contains(searchQuery, ignoreCase = true) ||
-                                        expense.date.contains(
-                                            searchQuery,
-                                            ignoreCase = true
-                                        )
-                                )
-            }
-            .sortedWith(
-                compareByDescending<Expense> { it.date }
-                    .thenByDescending { it.id }
-            )
-
-        countText.text = resources.getQuantityString(
-            R.plurals.record_count, filtered.size, filtered.size
-        )
-
-        emptyText.visibility =
-            if (filtered.isEmpty()) View.VISIBLE else View.GONE
-
-        emptyText.text = if (allExpenses.isEmpty()) {
-            getString(R.string.expense_prompt)
-        } else {
-            getString(R.string.no_expense_matches)
-        }
-
-        val monthFormatter = DateTimeFormatter.ofPattern(
-            "MMMM yyyy",
-            Locale.ENGLISH
-        )
-
-        val dateFormatter = DateTimeFormatter.ofPattern(
-            "MMM d, yyyy",
-            Locale.ENGLISH
-        )
-
-        var lastMonth = ""
-
-        filtered.forEach { expense ->
-
-            val monthKey = expense.date.take(7)
-
-            if (monthKey != lastMonth) {
-                lastMonth = monthKey
-
-                val heading = TextView(requireContext()).apply {
-
-                    text = try {
-                        YearMonth.parse(monthKey)
-                            .format(monthFormatter)
-                    } catch (_: Exception) {
-                        monthKey
-                    }
-
-                    textSize = 13f
-                    setTextColor(0xFF777C98.toInt())
-
-                    typeface = resources.getFont(
-                        R.font.poppins_medium
-                    )
-
-                    setPadding(2, dp(15), 0, dp(11))
-                }
-
-                container.addView(heading)
-            }
-
-            val itemView = layoutInflater.inflate(
-                R.layout.item_expense,
-                container,
-                false
-            )
-
-            itemView.findViewById<ImageView>(
-                R.id.ivExpenseIcon
-            ).setImageResource(
-                categoryIcon(expense.category)
-            )
-
-            itemView.findViewById<TextView>(
-                R.id.tvExpenseCategory
-            ).text = displayCategory(expense.category)
-
-            itemView.findViewById<TextView>(
-                R.id.tvExpenseDate
-            ).text = try {
-                LocalDate.parse(expense.date).format(dateFormatter)
-            } catch (_: Exception) {
-                expense.date
-            }
-
-            itemView.findViewById<TextView>(
-                R.id.tvExpenseAmount
-            ).text = getString(R.string.negative_money, MoneyUtils.format(expense.amountCentavos))
-
-            itemView.findViewById<TextView>(R.id.tvExpenseNotes).apply {
-                text = listOf(expense.paymentMethod.takeUnless { it == "Unspecified" }, expense.notes)
-                    .filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
-                visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
-            }
-
-            // Tap to edit, long-press to delete.
-            itemView.findViewById<View>(
-                R.id.expenseRow
-            ).apply {
-
-                setOnClickListener {
-                    showExpenseDialog(expense)
-                }
-
-                setOnLongClickListener {
-                    confirmDelete(expense)
-                    true
-                }
-            }
-
-            container.addView(itemView)
-        }
-    }
-
-    private fun dp(value: Int): Int {
-        return (value * resources.displayMetrics.density).toInt()
     }
 
     private fun showExpenseDialog(existing: Expense) {
@@ -451,7 +188,7 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
         dateButton.text = selectedDate
 
         amountInput.setText(BigDecimal.valueOf(existing.amountCentavos, 2).toPlainString())
-        categoryInput.setText(existing.category, false)
+        categoryInput.setText(ExpenseCategories.label(existing.category), false)
         descriptionInput.setText(existing.description)
         notesInput.setText(existing.notes)
 
@@ -519,7 +256,7 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
                     valid = false
                 }
 
-                if (category !in categories && category != existing.category) {
+                if (category !in categories && category != ExpenseCategories.label(existing.category)) {
                     categoryLayout.error =
                         "Select a valid category"
 
@@ -540,7 +277,7 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
 
                 val expense = existing.copy(
                     amountCentavos = centavos!!,
-                    category = category,
+                    category = ExpenseCategories.key(category),
                     description = description,
                     date = selectedDate,
                     notes = notes

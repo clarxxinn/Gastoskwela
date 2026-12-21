@@ -10,24 +10,22 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.clarxxinn.gastoskwela.data.Expense
 import com.clarxxinn.gastoskwela.data.GastoskwelaDatabase
+import com.clarxxinn.gastoskwela.utils.ExpenseCategories
 import com.clarxxinn.gastoskwela.utils.MoneyUtils
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 class AddExpenseActivity : AppCompatActivity() {
 
     private var selectedDate = LocalDate.now()
     private var isSaving = false
 
-    private val categories = listOf(
-        "Food", "Transportation", "Subscriptions",
-        "Groceries", "Load/Internet", "Others"
-    )
+    private val categories = ExpenseCategories.choices
 
     private val paymentMethods = listOf(
         "Cash", "GCash", "Maya", "Bank Transfer", "Other"
@@ -92,11 +90,11 @@ class AddExpenseActivity : AppCompatActivity() {
             ArrayAdapter(
                 this,
                 android.R.layout.simple_dropdown_item_1line,
-                categories.map { displayCategory(it) }
+                categories
             )
         )
 
-        category.setText(displayCategory(categories.first()), false)
+        category.setText(categories.first(), false)
         category.setOnClickListener {
             category.showDropDown()
         }
@@ -178,7 +176,7 @@ class AddExpenseActivity : AppCompatActivity() {
                 ?.toString()?.trim().orEmpty()
 
             val selectedCategory = categories.firstOrNull {
-                displayCategory(it) == categoryText
+                it == categoryText
             }
 
             if (centavos == null || centavos <= 0L) {
@@ -226,7 +224,7 @@ class AddExpenseActivity : AppCompatActivity() {
                 try {
                     val expense = Expense(
                         amountCentavos = centavos,
-                        category = selectedCategory,
+                        category = ExpenseCategories.key(selectedCategory),
                         description = descriptionText,
                         date = selectedDate.toString(),
                         paymentMethod = method.ifBlank { "Unspecified" }
@@ -250,16 +248,6 @@ class AddExpenseActivity : AppCompatActivity() {
                     ).show()
                 }
             }
-        }
-    }
-
-    private fun displayCategory(category: String): String {
-        return when (category) {
-            "Food" -> "Pagkain"
-            "Transportation" -> "Pamasahe"
-            "Load/Internet" -> "Load/Data"
-            "Others" -> "Others"
-            else -> category
         }
     }
 

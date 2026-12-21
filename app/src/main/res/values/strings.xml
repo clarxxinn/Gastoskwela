@@ -121,4 +121,7 @@
         <item quantity="other">%1$d records</item>
     </plurals>
 
+    <string name="scheduled_date">Scheduled · %1$s</string>
+    <string name="positive_money">+%1$s</string>
+    <string name="category_total">%1$s · −%2$s</string>
 </resources>

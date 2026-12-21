@@ -33,22 +33,22 @@ class FinanceCalculatorTest {
         )
 
         assertEquals(
-            200_000L,
+            200_000L.toBigInteger(),
             result.totalAllowanceCentavos
         )
 
         assertEquals(
-            40_000L,
+            40_000L.toBigInteger(),
             result.regularExpensesCentavos
         )
 
         assertEquals(
-            40_000L,
+            40_000L.toBigInteger(),
             result.totalSpentCentavos
         )
 
         assertEquals(
-            160_000L,
+            160_000L.toBigInteger(),
             result.remainingBalanceCentavos
         )
     }
@@ -67,12 +67,12 @@ class FinanceCalculatorTest {
         )
 
         assertEquals(
-            0L,
+            0L.toBigInteger(),
             result.totalSpentCentavos
         )
 
         assertEquals(
-            100_000L,
+            100_000L.toBigInteger(),
             result.remainingBalanceCentavos
         )
     }
@@ -98,12 +98,12 @@ class FinanceCalculatorTest {
         )
 
         assertEquals(
-            75_000L,
+            75_000L.toBigInteger(),
             result.totalSpentCentavos
         )
 
         assertEquals(
-            -25_000L,
+            (-25_000L).toBigInteger(),
             result.remainingBalanceCentavos
         )
     }
@@ -116,17 +116,17 @@ class FinanceCalculatorTest {
         )
 
         assertEquals(
-            0L,
+            0L.toBigInteger(),
             result.totalAllowanceCentavos
         )
 
         assertEquals(
-            0L,
+            0L.toBigInteger(),
             result.totalSpentCentavos
         )
 
         assertEquals(
-            0L,
+            0L.toBigInteger(),
             result.remainingBalanceCentavos
         )
     }

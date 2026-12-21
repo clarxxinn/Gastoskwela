@@ -4,6 +4,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginStart="20dp"
+    android:layout_marginEnd="20dp"
     android:layout_marginBottom="5dp"
     app:cardBackgroundColor="#FFFFFF"
     app:cardCornerRadius="12dp"
@@ -78,18 +80,6 @@
             android:textColor="#EF4444"
             android:textSize="12sp"
             android:fontFamily="@font/poppins_bold" />
-
-        <View
-            android:id="@+id/btnEditExpense"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:visibility="gone" />
-
-        <View
-            android:id="@+id/btnDeleteExpense"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:visibility="gone" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -19,11 +19,11 @@ class BalanceTest {
         val expenses = listOf(expense, expense.copy(date = "2028-03-01"))
 
         val current = FinanceCalculator.calculateThrough(allowances, expenses, today)
-        assertEquals(5000L, current.totalAllowanceCentavos)
-        assertEquals(1250L, current.totalSpentCentavos)
-        assertEquals(3750L, current.remainingBalanceCentavos)
+        assertEquals(5000L.toBigInteger(), current.totalAllowanceCentavos)
+        assertEquals(1250L.toBigInteger(), current.totalSpentCentavos)
+        assertEquals(3750L.toBigInteger(), current.remainingBalanceCentavos)
         val next = FinanceCalculator.calculateThrough(allowances, expenses, today.plusDays(1))
-        assertEquals(7500L, next.remainingBalanceCentavos)
+        assertEquals(7500L.toBigInteger(), next.remainingBalanceCentavos)
     }
 
     @Test

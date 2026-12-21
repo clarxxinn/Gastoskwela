@@ -12,4 +12,5 @@
 
     <!-- Existing compatibility colors -->
     <color name="expense_red">#DC2626</color>
+    <color name="income_green">#16A34A</color>
 </resources>

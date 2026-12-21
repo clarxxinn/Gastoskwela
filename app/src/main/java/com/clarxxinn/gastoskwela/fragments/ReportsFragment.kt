@@ -16,10 +16,14 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.clarxxinn.gastoskwela.R
 import com.clarxxinn.gastoskwela.data.Expense
 import com.clarxxinn.gastoskwela.data.GastoskwelaDatabase
+import com.clarxxinn.gastoskwela.utils.ExpenseCategories
+import com.clarxxinn.gastoskwela.utils.FinanceCalculator
 import com.clarxxinn.gastoskwela.utils.MoneyUtils
+import com.clarxxinn.gastoskwela.utils.calendarDay
 import com.clarxxinn.gastoskwela.views.ReportsChartView
 import com.google.android.material.button.MaterialButton
-import kotlinx.coroutines.launch
+import java.math.BigInteger
+import java.math.RoundingMode
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -27,8 +31,9 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
-import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 
 class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
@@ -38,7 +43,9 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
     }
 
     private var selectedPeriod = "Monthly"
-    private var selectedDate = LocalDate.now()
+    private var today = LocalDate.now()
+    private var selectedDate = today
+    private var followToday = true
     private var allExpenses: List<Expense> = emptyList()
 
     private val grayColor = Color.rgb(107, 114, 128)
@@ -61,6 +68,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
         super.onViewCreated(view, savedInstanceState)
 
         if (savedInstanceState != null) {
+            followToday = savedInstanceState.getBoolean("followToday", true)
             selectedPeriod = savedInstanceState.getString(
                 "selectedPeriod",
                 "Monthly"
@@ -84,7 +92,11 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             viewLifecycleOwner.repeatOnLifecycle(
                 Lifecycle.State.STARTED
             ) {
-                expenseDao.getAllExpenses().collect { expenses ->
+                combine(expenseDao.getAllExpenses(), requireContext().calendarDay()) { expenses, date ->
+                    expenses to date
+                }.collect { (expenses, date) ->
+                    today = date
+                    if (followToday) selectedDate = date
                     allExpenses = expenses
                     renderReports(view)
                 }
@@ -93,6 +105,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("followToday", followToday)
         outState.putString(
             "selectedPeriod",
             selectedPeriod
@@ -153,6 +166,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                         day
                     )
 
+                    followToday = selectedDate == today
                     renderReports(view)
                 },
                 selectedDate.year,
@@ -268,11 +282,11 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
         )
 
         val currentTotal = currentExpenses.sumOf { expense ->
-            expense.amountCentavos
+            expense.amountCentavos.toBigInteger()
         }
 
         val previousTotal = previousExpenses.sumOf { expense ->
-            expense.amountCentavos
+            expense.amountCentavos.toBigInteger()
         }
 
         view.findViewById<TextView>(
@@ -344,7 +358,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
         value: String
     ): LocalDate? {
         return runCatching {
-            LocalDate.parse(value.take(10))
+            LocalDate.parse(value)
         }.getOrNull()
     }
 
@@ -352,19 +366,13 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
         start: LocalDate,
         end: LocalDate
     ): List<Expense> {
-        return allExpenses.filter { expense ->
-            val date = parseExpenseDate(expense.date)
-
-            date != null &&
-                    !date.isBefore(start) &&
-                    !date.isAfter(end)
-        }
+        return FinanceCalculator.postedExpenses(allExpenses, start, end, today)
     }
 
     private fun updateComparison(
         view: View,
-        currentTotal: Long,
-        previousTotal: Long
+        currentTotal: BigInteger,
+        previousTotal: BigInteger
     ) {
         val comparisonText = view.findViewById<TextView>(
             R.id.tvReportComparison
@@ -377,8 +385,8 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             else -> "previous month"
         }
 
-        if (previousTotal == 0L) {
-            comparisonText.text = if (currentTotal == 0L) {
+        if (previousTotal == BigInteger.ZERO) {
+            comparisonText.text = if (currentTotal == BigInteger.ZERO) {
                 "No expenses for this period"
             } else {
                 "No previous period data"
@@ -388,18 +396,16 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             return
         }
 
-        val percentage = (
-                (currentTotal - previousTotal).toDouble() /
-                        previousTotal.toDouble() * 100.0
-                ).roundToInt()
+        val percentage = (currentTotal - previousTotal).toBigDecimal().movePointRight(2)
+            .divide(previousTotal.toBigDecimal(), 0, RoundingMode.HALF_UP).toBigInteger()
 
         comparisonText.text = when {
-            percentage > 0 -> {
-                "↑ ${abs(percentage)}% from $previousPeriodName"
+            percentage > BigInteger.ZERO -> {
+                "↑ ${percentage.abs()}% from $previousPeriodName"
             }
 
-            percentage < 0 -> {
-                "↓ ${abs(percentage)}% from $previousPeriodName"
+            percentage < BigInteger.ZERO -> {
+                "↓ ${percentage.abs()}% from $previousPeriodName"
             }
 
             else -> {
@@ -408,8 +414,8 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
         }
 
         val textColor = when {
-            percentage > 0 -> Color.rgb(239, 68, 68)
-            percentage < 0 -> Color.rgb(34, 197, 94)
+            percentage > BigInteger.ZERO -> Color.rgb(239, 68, 68)
+            percentage < BigInteger.ZERO -> Color.rgb(34, 197, 94)
             else -> grayColor
         }
 
@@ -436,17 +442,15 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
         val categoryTotals = expenses
             .groupBy { expense ->
-                expense.category.trim().ifBlank {
-                    "Others"
-                }
+                ExpenseCategories.label(expense.category)
             }
             .mapValues { entry ->
                 entry.value.sumOf { expense ->
-                    expense.amountCentavos
+                    expense.amountCentavos.toBigInteger()
                 }
             }
             .filterValues { amount ->
-                amount > 0L
+                amount > BigInteger.ZERO
             }
             .toList()
             .sortedByDescending { entry ->
@@ -457,7 +461,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             entry.second
         }
 
-        emptyText.visibility = if (totalAmount == 0L) {
+        emptyText.visibility = if (totalAmount == BigInteger.ZERO) {
             View.VISIBLE
         } else {
             View.GONE
@@ -529,7 +533,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                 )
             )
 
-            val percentage = if (totalAmount > 0L) {
+            val percentage = if (totalAmount > BigInteger.ZERO) {
                 (
                         categoryAmount.toDouble() /
                                 totalAmount.toDouble() * 100.0
@@ -566,7 +570,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             R.id.weeklyChart
         )
 
-        val chartData: Pair<List<Long>, List<String>> =
+        val chartData: Pair<List<BigInteger>, List<String>> =
             when (selectedPeriod) {
 
                 "Daily" -> {
@@ -574,7 +578,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
                     val values = listOf(
                         expenses.sumOf { expense ->
-                            expense.amountCentavos
+                            expense.amountCentavos.toBigInteger()
                         }
                     )
 
@@ -593,7 +597,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                 "Weekly" -> {
                     trendTitle.setText(R.string.daily_trend)
 
-                    val values = MutableList(7) { 0L }
+                    val values = MutableList(7) { BigInteger.ZERO }
 
                     val labels = listOf(
                         "Mon", "Tue", "Wed", "Thu",
@@ -613,7 +617,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
                             if (index in values.indices) {
                                 values[index] +=
-                                    expense.amountCentavos
+                                    expense.amountCentavos.toBigInteger()
                             }
                         }
                     }
@@ -624,7 +628,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                 "Yearly" -> {
                     trendTitle.setText(R.string.monthly_trend)
 
-                    val values = MutableList(12) { 0L }
+                    val values = MutableList(12) { BigInteger.ZERO }
 
                     val labels = listOf(
                         "Jan", "Feb", "Mar", "Apr",
@@ -642,7 +646,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
                             if (index in values.indices) {
                                 values[index] +=
-                                    expense.amountCentavos
+                                    expense.amountCentavos.toBigInteger()
                             }
                         }
                     }
@@ -653,7 +657,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                 else -> {
                     trendTitle.setText(R.string.weekly_trend)
 
-                    val values = MutableList(5) { 0L }
+                    val values = MutableList(5) { BigInteger.ZERO }
 
                     val labels = listOf(
                         "W1", "W2", "W3", "W4", "W5"
@@ -670,7 +674,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                                     ).coerceIn(0, 4)
 
                             values[index] +=
-                                expense.amountCentavos
+                                expense.amountCentavos.toBigInteger()
                         }
                     }
 

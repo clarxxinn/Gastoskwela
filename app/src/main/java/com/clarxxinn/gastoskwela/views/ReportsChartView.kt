@@ -10,6 +10,7 @@ import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
 import com.clarxxinn.gastoskwela.utils.MoneyUtils
+import java.math.BigInteger
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.ceil
@@ -24,7 +25,7 @@ class ReportsChartView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     data class Slice(
-        val amount: Long,
+        val amount: BigInteger,
         val color: Int
     )
 
@@ -33,9 +34,9 @@ class ReportsChartView @JvmOverloads constructor(
     private var chartMode = 0
 
     private var slices: List<Slice> = emptyList()
-    private var totalCentavos = 0L
+    private var totalCentavos = BigInteger.ZERO
 
-    private var barValues: List<Long> = emptyList()
+    private var barValues: List<BigInteger> = emptyList()
     private var barLabels: List<String> = emptyList()
 
     private val purple = Color.rgb(101, 71, 237)
@@ -53,7 +54,7 @@ class ReportsChartView @JvmOverloads constructor(
         chartMode = 0
 
         slices = data.filter {
-            it.amount > 0L
+            it.amount > BigInteger.ZERO
         }
 
         totalCentavos = slices.sumOf {
@@ -64,13 +65,13 @@ class ReportsChartView @JvmOverloads constructor(
     }
 
     fun setBarData(
-        values: List<Long>,
+        values: List<BigInteger>,
         labels: List<String>
     ) {
         chartMode = 1
 
         barValues = values.map {
-            it.coerceAtLeast(0L)
+            it.coerceAtLeast(BigInteger.ZERO)
         }
 
         barLabels = labels
@@ -123,7 +124,7 @@ class ReportsChartView @JvmOverloads constructor(
             paint
         )
 
-        if (totalCentavos > 0L) {
+        if (totalCentavos > BigInteger.ZERO) {
             var startAngle = -90f
 
             slices.forEach { slice ->
@@ -212,7 +213,7 @@ class ReportsChartView @JvmOverloads constructor(
 
         // Amounts are stored in centavos.
         val highestValue = (
-                barValues.maxOrNull() ?: 0L
+                barValues.maxOrNull() ?: BigInteger.ZERO
                 ).toDouble() / 100.0
 
         // Example: 445 pesos -> axis maximum 500.

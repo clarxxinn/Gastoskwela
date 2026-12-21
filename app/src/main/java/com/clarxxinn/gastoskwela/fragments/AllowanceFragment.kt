@@ -19,18 +19,18 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.RecyclerView
 import com.clarxxinn.gastoskwela.MainActivity
 import com.clarxxinn.gastoskwela.R
 import com.clarxxinn.gastoskwela.data.Allowance
 import com.clarxxinn.gastoskwela.data.Expense
 import com.clarxxinn.gastoskwela.data.GastoskwelaDatabase
+import com.clarxxinn.gastoskwela.utils.ExpenseCategories
 import com.clarxxinn.gastoskwela.utils.FinanceCalculator
 import com.clarxxinn.gastoskwela.utils.MoneyUtils
+import com.clarxxinn.gastoskwela.utils.calendarDay
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -38,6 +38,9 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 
 class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
 
@@ -61,7 +64,10 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
 
     private var selectedTab = 0
     private var selectedPeriod = "Daily"
-    private var selectedDate = LocalDate.now()
+    private var today = LocalDate.now()
+    private var selectedDate = today
+    private var followToday = true
+    private var rows: TransactionAdapter? = null
 
     private var allowances = emptyList<Allowance>()
     private var expenses = emptyList<Expense>()
@@ -103,8 +109,15 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
             }
             ?: LocalDate.now()
 
-        setupTabs(view)
-        setupHistoryControls(view)
+        followToday = savedInstanceState?.getBoolean("followToday", true) ?: true
+        val list = view.findViewById<RecyclerView>(R.id.transactionList)
+        val header = layoutInflater.inflate(R.layout.header_allowance, list, false)
+        rows = TransactionAdapter(
+            edit = { showAllowanceDialog((it as TransactionRow.Income).allowance) },
+            delete = { confirmDelete((it as TransactionRow.Income).allowance) }
+        ).also { it.attach(list, header) }
+        setupTabs(view, header)
+        setupHistoryControls(header)
         parentFragmentManager.setFragmentResultListener(ADD_REQUEST, viewLifecycleOwner) { _, _ ->
             showAllowanceDialog()
         }
@@ -116,7 +129,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
                 .selectTab(R.id.nav_home)
         }
 
-        view.findViewById<View>(
+        header.findViewById<View>(
             R.id.btnAddAllowance
         ).setOnClickListener {
             showAllowanceDialog()
@@ -128,18 +141,16 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
             ) {
                 combine(
                     allowanceDao.getAllAllowances(),
-                    expenseDao.getAllExpenses()
-                ) { allowanceList, expenseList ->
-                    allowanceList to expenseList
-                }.collect { (allowanceList, expenseList) ->
-
+                    expenseDao.getAllExpenses(),
+                    requireContext().calendarDay()
+                ) { allowanceList, expenseList, date ->
+                    Triple(allowanceList, expenseList, date)
+                }.collect { (allowanceList, expenseList, date) ->
                     allowances = allowanceList
                     expenses = expenseList
-
-                    renderBalance(view)
-                    renderQuickSummary(view)
-                    renderAllowanceRecords(view)
-                    renderHistory(view)
+                    today = date
+                    if (followToday) selectedDate = today
+                    renderTab(header)
                     editor.restore { id ->
                         if (id == 0) showAllowanceDialog()
                         else allowances.find { it.id == id }?.let { showAllowanceDialog(it) }
@@ -149,7 +160,23 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
         }
     }
 
+    override fun onDestroyView() {
+        rows = null
+        super.onDestroyView()
+    }
+
+    private fun renderTab(header: View) {
+        if (selectedTab == 0) {
+            renderBalance(header)
+            renderQuickSummary(header)
+            renderAllowanceRecords(header)
+        } else {
+            renderHistory(header)
+        }
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("followToday", followToday)
         editor.save(outState)
         outState.putInt("selectedTab", selectedTab)
         outState.putString("selectedPeriod", selectedPeriod)
@@ -165,25 +192,26 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
     // OVERVIEW / HISTORY TABS
     // =====================================================
 
-    private fun setupTabs(view: View) {
+    private fun setupTabs(view: View, header: View) {
 
         view.findViewById<View>(
             R.id.tabAllowanceOverview
         ).setOnClickListener {
-            switchTab(view, 0)
+            switchTab(view, header, 0)
         }
 
         view.findViewById<View>(
             R.id.tabAllowanceHistory
         ).setOnClickListener {
-            switchTab(view, 1)
+            switchTab(view, header, 1)
         }
 
-        switchTab(view, selectedTab, false)
+        switchTab(view, header, selectedTab, false)
     }
 
     private fun switchTab(
         view: View,
+        header: View,
         tab: Int,
         animate: Boolean = true
     ) {
@@ -191,11 +219,11 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
 
         selectedTab = tab
 
-        val overview = view.findViewById<View>(
+        val overview = header.findViewById<View>(
             R.id.allowanceOverviewSection
         )
 
-        val history = view.findViewById<View>(
+        val history = header.findViewById<View>(
             R.id.allowanceHistorySection
         )
 
@@ -228,6 +256,8 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
         )
 
         if (animate) {
+            renderTab(header)
+            view.findViewById<RecyclerView>(R.id.transactionList).scrollToPosition(0)
             val active = if (tab == 0) {
                 overview
             } else {
@@ -251,7 +281,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
 
     private fun renderBalance(view: View) {
 
-        val summary = FinanceCalculator.calculateThrough(allowances, expenses, LocalDate.now())
+        val summary = FinanceCalculator.calculateThrough(allowances, expenses, today)
         val received = summary.totalAllowanceCentavos
         val spent = summary.totalSpentCentavos
         val balance = summary.remainingBalanceCentavos
@@ -274,9 +304,6 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
     // =====================================================
 
     private fun renderQuickSummary(view: View) {
-
-        val today = LocalDate.now()
-
         val currentMonday = today.with(
             TemporalAdjusters.previousOrSame(
                 DayOfWeek.MONDAY
@@ -325,7 +352,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
                     inRange(it.date, start, end)
                 }
                 .sumOf {
-                    it.amountCentavos
+                    it.amountCentavos.toBigInteger()
                 }
 
             val spent = expenses
@@ -333,7 +360,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
                     inRange(it.date, start, end)
                 }
                 .sumOf {
-                    it.amountCentavos
+                    it.amountCentavos.toBigInteger()
                 }
 
             val card = LinearLayout(
@@ -456,6 +483,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
             R.id.btnOverviewPrevious
         ).setOnClickListener {
             selectedDate = shiftDate(-1)
+            followToday = selectedDate == today
             renderHistory(view)
         }
 
@@ -463,6 +491,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
             R.id.btnOverviewNext
         ).setOnClickListener {
             selectedDate = shiftDate(1)
+            followToday = selectedDate == today
             renderHistory(view)
         }
 
@@ -475,6 +504,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
                     selectedDate = LocalDate.of(
                         year, month + 1, day
                     )
+                    followToday = selectedDate == today
                     renderHistory(view)
                 },
                 selectedDate.year,
@@ -558,409 +588,31 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
             R.id.btnOverviewDate
         ).text = dateText
 
-        val received = allowances
-            .filter { inRange(it.date, start, end) }
-            .sumOf { it.amountCentavos }
+        val period = FinanceCalculator.period(allowances, expenses, start, end, today)
+        view.findViewById<TextView>(R.id.tvHistoryBalance).text = MoneyUtils.format(period.remaining)
+        view.findViewById<TextView>(R.id.tvOverviewOpening).text =
+            getString(R.string.opening_balance, MoneyUtils.format(period.opening))
+        view.findViewById<TextView>(R.id.tvHistoryReceived).text = MoneyUtils.format(period.received)
+        view.findViewById<TextView>(R.id.tvHistorySpent).text = MoneyUtils.format(period.spent)
+        view.findViewById<TextView>(R.id.tvOverviewEmpty).visibility =
+            if (period.expenses.isEmpty()) View.VISIBLE else View.GONE
 
-        val periodExpenses = expenses.filter {
-            inRange(it.date, start, end)
-        }
-
-        val spent = periodExpenses.sumOf {
-            it.amountCentavos
-        }
-
-        val remaining = FinanceCalculator.calculateThrough(allowances, expenses, end)
-            .remainingBalanceCentavos
-        val opening = remaining - received + spent
-
-        view.findViewById<TextView>(
-            R.id.tvHistoryBalance
-        ).text = MoneyUtils.format(remaining)
-
-        view.findViewById<TextView>(
-            R.id.tvOverviewOpening
-        ).text = getString(R.string.opening_balance, MoneyUtils.format(opening))
-
-        view.findViewById<TextView>(
-            R.id.tvHistoryReceived
-        ).text = MoneyUtils.format(received)
-
-        view.findViewById<TextView>(
-            R.id.tvHistorySpent
-        ).text = MoneyUtils.format(spent)
-
-        renderExpenseBreakdown(view, periodExpenses)
+        rows?.submitList(buildList {
+            period.expenses.groupBy { ExpenseCategories.label(it.category) }.forEach { (name, items) ->
+                add(TransactionRow.Heading(name, items.sumOf { it.amountCentavos.toBigInteger() }))
+                items.forEach { add(TransactionRow.Purchase(it, history = true)) }
+            }
+        })
     }
-
-    // =====================================================
-    // EXPENSE BREAKDOWN - ICONS BESIDE CATEGORY HEADERS
-    // =====================================================
-
-    private fun renderExpenseBreakdown(
-        view: View,
-        periodExpenses: List<Expense>
-    ) {
-
-        val container = view.findViewById<LinearLayout>(
-            R.id.overviewExpenseList
-        )
-
-        val empty = view.findViewById<TextView>(
-            R.id.tvOverviewEmpty
-        )
-
-        container.removeAllViews()
-
-        empty.visibility =
-            if (periodExpenses.isEmpty()) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
-
-        val grouped = periodExpenses
-            .sortedWith(
-                compareByDescending<Expense> {
-                    it.date
-                }.thenByDescending {
-                    it.id
-                }
-            )
-            .groupBy {
-                categoryName(it.category)
-            }
-
-        grouped.forEach { (category, items) ->
-
-            val total = items.sumOf {
-                it.amountCentavos
-            }
-
-            // CATEGORY HEADER
-            val categoryHeader = LinearLayout(
-                requireContext()
-            ).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(
-                    dp(4), dp(12), dp(4), dp(9)
-                )
-            }
-
-            // Same icon size and style as Home Recent Expenses
-            val headerIcon = ImageView(
-                requireContext()
-            ).apply {
-                setImageResource(
-                    expenseCategoryIcon(category)
-                )
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                setPadding(0, 0, 0, 0)
-            }
-
-            categoryHeader.addView(
-                headerIcon,
-                LinearLayout.LayoutParams(
-                    dp(40), dp(40)
-                ).apply {
-                    marginEnd = dp(10)
-                }
-            )
-
-            categoryHeader.addView(
-                label(
-                    category,
-                    13f,
-                    dark,
-                    true
-                ),
-                LinearLayout.LayoutParams(
-                    0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    1f
-                )
-            )
-
-            categoryHeader.addView(
-                label(
-                    "-${MoneyUtils.format(total)}",
-                    12f,
-                    red,
-                    true
-                )
-            )
-
-            container.addView(categoryHeader)
-
-            // EXPENSE RECORDS (NO ICON)
-            items.forEach { expense ->
-
-                val row = LinearLayout(
-                    requireContext()
-                ).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-
-                    setPadding(
-                        dp(13), dp(12), dp(13), dp(12)
-                    )
-
-                    background = rounded(
-                        Color.WHITE,
-                        12,
-                        "#EEF0F7"
-                    )
-                }
-
-                val details = LinearLayout(
-                    requireContext()
-                ).apply {
-                    orientation = LinearLayout.VERTICAL
-                }
-
-                details.addView(
-                    label(
-                        expense.description.ifBlank {
-                            category
-                        },
-                        12f,
-                        dark,
-                        true
-                    )
-                )
-
-                details.addView(
-                    label(
-                        expense.date,
-                        10f,
-                        muted,
-                        false
-                    )
-                )
-
-                row.addView(
-                    details,
-                    LinearLayout.LayoutParams(
-                        0,
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        1f
-                    )
-                )
-
-                row.addView(
-                    label(
-                        "-${MoneyUtils.format(expense.amountCentavos)}",
-                        12f,
-                        red,
-                        true
-                    )
-                )
-
-                container.addView(
-                    row,
-                    LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        bottomMargin = dp(7)
-                    }
-                )
-            }
-        }
-    }
-
-    private fun expenseCategoryIcon(category: String): Int {
-        return when (category) {
-
-            "Load/Data", "Load/Internet" ->
-                R.drawable.ic_expense_load
-
-            "Pamasahe", "Transportation" ->
-                R.drawable.ic_expense_transport
-
-            "Others", "Miscellaneous" ->
-                R.drawable.ic_expense_misc
-
-            "Groceries" ->
-                R.drawable.ic_expense_groceries
-
-            "Subscriptions" ->
-                R.drawable.ic_expense_subscriptions
-
-            "Pagkain", "Food" ->
-                R.drawable.ic_expense_food
-
-            else ->
-                R.drawable.ic_expense_misc
-        }
-    }
-
-    private fun categoryName(category: String): String {
-        return when (category) {
-            "Food" -> "Pagkain"
-            "Transportation" -> "Pamasahe"
-            "Load/Internet" -> "Load/Data"
-            "Miscellaneous" -> "Others"
-            else -> category
-        }
-    }
-
-    // =====================================================
-    // RECENT ALLOWANCE - PURPLE WALLET ICON
-    // =====================================================
 
     private fun renderAllowanceRecords(view: View) {
-
-        val container = view.findViewById<LinearLayout>(
-            R.id.allowanceListContainer
-        )
-
-        val empty = view.findViewById<TextView>(
-            R.id.tvEmptyAllowance
-        )
-
-        val count = view.findViewById<TextView>(
-            R.id.tvAllowanceCount
-        )
-
-        container.removeAllViews()
-
-        val sorted = allowances.sortedWith(
-            compareByDescending<Allowance> {
-                it.date
-            }.thenByDescending {
-                it.id
-            }
-        )
-
-        count.text = resources.getQuantityString(R.plurals.record_count, sorted.size, sorted.size)
-
-        empty.visibility =
-            if (sorted.isEmpty()) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
-
-        sorted.forEach { allowance ->
-
-            val row = LinearLayout(
-                requireContext()
-            ).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-
-                setPadding(
-                    dp(12), dp(12), dp(12), dp(12)
-                )
-
-                background = rounded(
-                    Color.WHITE,
-                    14,
-                    "#EDF0F7"
-                )
-
-                isClickable = true
-                isFocusable = true
-            }
-
-            val iconContainer = LinearLayout(
-                requireContext()
-            ).apply {
-                gravity = Gravity.CENTER
-                background = rounded(
-                    "#F0EEFF".toColorInt(),
-                    12,
-                    "#F0EEFF"
-                )
-            }
-
-            iconContainer.addView(
-                iconView(
-                    R.drawable.ic_allowance_record,
-                    24
-                ),
-                LinearLayout.LayoutParams(
-                    dp(24), dp(24)
-                )
-            )
-
-            row.addView(
-                iconContainer,
-                LinearLayout.LayoutParams(
-                    dp(42), dp(42)
-                ).apply {
-                    marginEnd = dp(10)
-                }
-            )
-
-            val details = LinearLayout(
-                requireContext()
-            ).apply {
-                orientation = LinearLayout.VERTICAL
-            }
-
-            details.addView(
-                label(
-                    allowance.source,
-                    12f,
-                    dark,
-                    true
-                )
-            )
-
-            details.addView(
-                label(
-                    allowance.date,
-                    10f,
-                    muted,
-                    false
-                )
-            )
-
-            row.addView(
-                details,
-                LinearLayout.LayoutParams(
-                    0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    1f
-                )
-            )
-
-            row.addView(
-                label(
-                    "+${MoneyUtils.format(allowance.amountCentavos)}",
-                    12f,
-                    green,
-                    true
-                )
-            )
-
-            row.setOnClickListener {
-                showAllowanceDialog(allowance)
-            }
-
-            row.setOnLongClickListener {
-                confirmDelete(allowance)
-                true
-            }
-
-            container.addView(
-                row,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    bottomMargin = dp(8)
-                }
-            )
-        }
+        view.findViewById<TextView>(R.id.tvAllowanceCount).text =
+            resources.getQuantityString(R.plurals.record_count, allowances.size, allowances.size)
+        view.findViewById<TextView>(R.id.tvEmptyAllowance).visibility =
+            if (allowances.isEmpty()) View.VISIBLE else View.GONE
+        val date = today.toString()
+        rows?.submitList(allowances.map { TransactionRow.Income(it, it.date > date) })
     }
-
-    // =====================================================
-    // ADD / EDIT ALLOWANCE
-    // =====================================================
 
     private fun showAllowanceDialog(
         existing: Allowance? = null

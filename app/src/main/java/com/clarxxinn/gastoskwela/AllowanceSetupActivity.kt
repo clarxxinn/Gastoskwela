@@ -10,6 +10,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityOptionsCompat
 import androidx.core.content.edit
 import androidx.lifecycle.lifecycleScope
 import com.clarxxinn.gastoskwela.data.Allowance
@@ -18,8 +19,9 @@ import com.clarxxinn.gastoskwela.utils.MoneyUtils
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
-import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 class AllowanceSetupActivity : AppCompatActivity() {
 
@@ -123,6 +125,13 @@ class AllowanceSetupActivity : AppCompatActivity() {
 
         updateSelection()
         showStep()
+
+        // A committed setup can outlive the activity or its preferences.
+        lifecycleScope.launch {
+            val frequency = GastoskwelaDatabase.getDatabase(this@AllowanceSetupActivity)
+                .allowanceDao().setupFrequency()
+            if (frequency != null && !isSaving && !isFinishing) openDashboard(frequency)
+        }
     }
 
     private fun updateSelection() {
@@ -218,15 +227,7 @@ class AllowanceSetupActivity : AppCompatActivity() {
         if (currentStep == 2) {
             animateToStep(1)
         } else {
-            startActivity(
-                Intent(this, OnboardingActivity::class.java)
-            )
-
-            overridePendingTransition(
-                android.R.anim.fade_in,
-                android.R.anim.fade_out
-            )
-
+            startActivity(Intent(this, OnboardingActivity::class.java), fadeOptions())
             finish()
         }
     }
@@ -288,38 +289,18 @@ class AllowanceSetupActivity : AppCompatActivity() {
                     this@AllowanceSetupActivity
                 )
 
-                database.allowanceDao().insertAllowance(
+                val frequency = database.allowanceDao().completeSetup(
                     Allowance(
                         amountCentavos = amountCentavos,
                         source = source,
                         date = LocalDate.now().toString(),
                         notes = "Initial $selectedFrequency allowance"
-                    )
+                    ),
+                    selectedFrequency
                 )
-
-                getSharedPreferences(
-                    "gastoskwela_preferences",
-                    MODE_PRIVATE
-                ).edit {
-                    putBoolean("allowance_setup_completed", true)
-                    putString("allowance_frequency", selectedFrequency)
-                }
-
-                // Smooth transition to Dashboard
-                startActivity(
-                    Intent(
-                        this@AllowanceSetupActivity,
-                        MainActivity::class.java
-                    )
-                )
-
-                overridePendingTransition(
-                    android.R.anim.fade_in,
-                    android.R.anim.fade_out
-                )
-
-                finish()
-
+                openDashboard(frequency)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 isSaving = false
                 nextButton.isEnabled = true
@@ -331,6 +312,20 @@ class AllowanceSetupActivity : AppCompatActivity() {
                 ).show()
             }
         }
+    }
+
+    private fun fadeOptions() = ActivityOptionsCompat.makeCustomAnimation(
+        this, android.R.anim.fade_in, android.R.anim.fade_out
+    ).toBundle()
+
+    private fun openDashboard(frequency: String) {
+        // Preserve the legacy launcher shortcut while Room handles retries.
+        getSharedPreferences("gastoskwela_preferences", MODE_PRIVATE).edit {
+            putBoolean("allowance_setup_completed", true)
+            putString("allowance_frequency", frequency)
+        }
+        startActivity(Intent(this, MainActivity::class.java), fadeOptions())
+        finish()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

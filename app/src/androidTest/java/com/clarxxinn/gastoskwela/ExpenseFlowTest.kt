@@ -1,9 +1,9 @@
 package com.clarxxinn.gastoskwela
 
 import android.content.Intent
+import android.view.View
 import android.widget.AutoCompleteTextView
 import android.widget.EditText
-import android.view.View
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
@@ -58,7 +58,7 @@ class ExpenseFlowTest {
                 onView(withId(R.id.nav_expenses)).perform(click())
                 onView(withId(R.id.etSearchExpenses)).perform(replaceText(marker))
                 onView(withId(R.id.expenseRow))
-                    .perform(scrollTo(), click())
+                    .perform(click())
                 onView(withId(R.id.etExpenseAmount)).perform(replaceText("25.50"))
                 scenario.recreate()
                 onView(withId(R.id.etExpenseAmount)).inRoot(isDialog()).check(matches(withText("25.50")))

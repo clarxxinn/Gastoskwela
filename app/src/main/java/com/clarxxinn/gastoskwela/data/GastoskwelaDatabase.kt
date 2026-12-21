@@ -10,11 +10,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         Allowance::class,
+        AllowanceSetup::class,
         Expense::class,
         SchoolPayment::class,
         SchoolPaymentTransaction::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class GastoskwelaDatabase : RoomDatabase() {
@@ -137,6 +138,27 @@ abstract class GastoskwelaDatabase : RoomDatabase() {
             }
         }
 
+        internal val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS allowance_setup (
+                        id INTEGER PRIMARY KEY NOT NULL,
+                        frequency TEXT NOT NULL
+                    )"""
+                )
+                // Recover a v4 setup interrupted after insertion but before preferences were saved.
+                db.execSQL(
+                    """INSERT OR IGNORE INTO allowance_setup (id, frequency)
+                       SELECT 1, substr(notes, length('Initial ') + 1,
+                           length(notes) - length('Initial ') - length(' allowance'))
+                       FROM allowances
+                       WHERE notes IN ('Initial Daily allowance', 'Initial Weekly allowance',
+                                       'Initial Monthly allowance', 'Initial Custom allowance')
+                       ORDER BY id LIMIT 1"""
+                )
+            }
+        }
+
         fun getDatabase(
             context: Context
         ): GastoskwelaDatabase {
@@ -153,7 +175,8 @@ abstract class GastoskwelaDatabase : RoomDatabase() {
                     .addMigrations(
                         MIGRATION_1_2,
                         MIGRATION_2_3,
-                        MIGRATION_3_4
+                        MIGRATION_3_4,
+                        MIGRATION_4_5
                     )
                     .build()
 
