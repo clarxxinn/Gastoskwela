@@ -4,7 +4,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8FAFF"
     android:fillViewport="true"
     android:scrollbars="none">
 
@@ -19,6 +18,7 @@
 
         <!-- Header -->
         <LinearLayout
+            android:baselineAligned="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -33,7 +33,7 @@
                 <ImageView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:contentDescription="Gastoskwela logo"
+                    android:contentDescription="@string/app_logo"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_gastoskwela_splash" />
 
@@ -52,7 +52,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_bold"
                     android:includeFontPadding="false"
-                    android:text="Gastos"
+                    android:text="@string/brand_start"
                     android:textColor="#111827"
                     android:textSize="19sp" />
 
@@ -61,7 +61,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_bold"
                     android:includeFontPadding="false"
-                    android:text="kwela"
+                    android:text="@string/brand_end"
                     android:textColor="#5B3FD9"
                     android:textSize="19sp" />
 
@@ -76,7 +76,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="5dp"
             android:fontFamily="@font/poppins_medium"
-            android:text="Today"
+            android:text="@string/today"
             android:textColor="#7772A4"
             android:textSize="12sp" />
 
@@ -107,7 +107,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:fontFamily="@font/poppins_medium"
-                        android:text="Remaining Allowance"
+                        android:text="@string/remaining_allowance"
                         android:textColor="#F3EEFF"
                         android:textSize="12sp" />
 
@@ -116,7 +116,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_semibold"
-                        android:text="0%"
+                        android:text="@string/zero_percent"
                         android:textColor="#FFFFFF"
                         android:textSize="12sp" />
 
@@ -128,7 +128,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
                     android:fontFamily="@font/poppins_bold"
-                    android:text="₱0.00"
+                    android:text="@string/zero_pesos"
                     android:textColor="#FFFFFF"
                     android:textSize="30sp" />
 
@@ -149,7 +149,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="9dp"
                     android:fontFamily="@font/poppins_regular"
-                    android:text="Track your allowance"
+                    android:text="@string/track_allowance"
                     android:textColor="#F3EEFF"
                     android:textSize="11sp" />
 
@@ -158,7 +158,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Summary Cards -->
-        <LinearLayout
+        <com.clarxxinn.gastoskwela.views.AdaptiveRow
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
@@ -183,7 +183,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
-                        android:text="Today's Spending"
+                        android:text="@string/today_spending"
                         android:textColor="#6B7280"
                         android:textSize="11sp" />
 
@@ -193,7 +193,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="5dp"
                         android:fontFamily="@font/poppins_bold"
-                        android:text="₱0.00"
+                        android:text="@string/zero_pesos"
                         android:textColor="#1F2937"
                         android:textSize="18sp" />
 
@@ -224,7 +224,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
-                        android:text="Total Allowance"
+                        android:text="@string/total_allowance"
                         android:textColor="#6B7280"
                         android:textSize="11sp" />
 
@@ -234,7 +234,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="5dp"
                         android:fontFamily="@font/poppins_bold"
-                        android:text="₱0.00"
+                        android:text="@string/zero_pesos"
                         android:textColor="#1F2937"
                         android:textSize="18sp" />
 
@@ -242,7 +242,7 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-        </LinearLayout>
+        </com.clarxxinn.gastoskwela.views.AdaptiveRow>
 
         <!-- Quick Actions -->
         <TextView
@@ -250,12 +250,12 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="21dp"
             android:fontFamily="@font/poppins_bold"
-            android:text="Quick Actions"
+            android:text="@string/quick_actions"
             android:textColor="#1F2937"
             android:textSize="16sp" />
 
         <!-- Quick Actions First Row -->
-        <LinearLayout
+        <com.clarxxinn.gastoskwela.views.AdaptiveRow
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -265,7 +265,7 @@
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btnHomeExpenses"
                 android:layout_width="0dp"
-                android:layout_height="100dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
@@ -276,28 +276,18 @@
                 app:strokeColor="#E9ECF5"
                 app:strokeWidth="1dp">
 
-                <LinearLayout
+                <TextView
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="100dp"
                     android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:contentDescription="Add Expense"
-                        android:src="@drawable/ic_quick_expense" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:fontFamily="@font/poppins_semibold"
-                        android:text="Add Expense"
-                        android:textColor="#1F2937"
-                        android:textSize="12sp" />
-
-                </LinearLayout>
+                    app:drawableTopCompat="@drawable/ic_quick_expense"
+                    android:drawablePadding="6dp"
+                    android:paddingVertical="12dp"
+                    android:fontFamily="@font/poppins_semibold"
+                    android:text="@string/add_expense"
+                    android:textColor="#1F2937"
+                    android:textSize="12sp" />
 
             </com.google.android.material.card.MaterialCardView>
 
@@ -309,7 +299,7 @@
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btnHomeAllowance"
                 android:layout_width="0dp"
-                android:layout_height="100dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
@@ -320,38 +310,28 @@
                 app:strokeColor="#E9ECF5"
                 app:strokeWidth="1dp">
 
-                <LinearLayout
+                <TextView
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="100dp"
                     android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:contentDescription="Add Allowance"
-                        android:src="@drawable/ic_quick_allowance" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:fontFamily="@font/poppins_semibold"
-                        android:text="Add Allowance"
-                        android:textColor="#1F2937"
-                        android:textSize="12sp" />
-
-                </LinearLayout>
+                    app:drawableTopCompat="@drawable/ic_quick_allowance"
+                    android:drawablePadding="6dp"
+                    android:paddingVertical="12dp"
+                    android:fontFamily="@font/poppins_semibold"
+                    android:text="@string/add_allowance"
+                    android:textColor="#1F2937"
+                    android:textSize="12sp" />
 
             </com.google.android.material.card.MaterialCardView>
 
-        </LinearLayout>
+        </com.clarxxinn.gastoskwela.views.AdaptiveRow>
 
         <!-- View Reports -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/btnHomeReports"
             android:layout_width="match_parent"
-            android:layout_height="100dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:clickable="true"
             android:focusable="true"
@@ -362,28 +342,18 @@
             app:strokeColor="#E9ECF5"
             app:strokeWidth="1dp">
 
-            <LinearLayout
+            <TextView
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="100dp"
                 android:gravity="center"
-                android:orientation="vertical">
-
-                <ImageView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:contentDescription="View Reports"
-                    android:src="@drawable/ic_quick_reports" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="@font/poppins_semibold"
-                    android:text="View Reports"
-                    android:textColor="#1F2937"
-                    android:textSize="12sp" />
-
-            </LinearLayout>
+                app:drawableTopCompat="@drawable/ic_quick_reports"
+                android:drawablePadding="6dp"
+                android:paddingVertical="12dp"
+                android:fontFamily="@font/poppins_semibold"
+                android:text="@string/view_reports"
+                android:textColor="#1F2937"
+                android:textSize="12sp" />
 
         </com.google.android.material.card.MaterialCardView>
 
@@ -400,7 +370,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:fontFamily="@font/poppins_bold"
-                android:text="Recent Expenses"
+                android:text="@string/recent_expenses"
                 android:textColor="#1F2937"
                 android:textSize="16sp" />
 
@@ -412,8 +382,8 @@
                 android:focusable="true"
                 android:fontFamily="@font/poppins_semibold"
                 android:gravity="center"
-                android:paddingStart="8dp"
-                android:text="See all"
+                android:paddingHorizontal="8dp"
+                android:text="@string/see_all"
                 android:textColor="#5B3FD9"
                 android:textSize="12sp" />
 
@@ -425,7 +395,7 @@
             android:layout_height="wrap_content"
             android:paddingVertical="10dp"
             android:fontFamily="@font/poppins_regular"
-            android:text="No expenses yet."
+            android:text="@string/empty_expenses"
             android:textColor="#6B7280"
             android:textSize="12sp" />
 

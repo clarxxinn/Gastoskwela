@@ -10,6 +10,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
 import androidx.lifecycle.lifecycleScope
 import com.clarxxinn.gastoskwela.data.Allowance
 import com.clarxxinn.gastoskwela.data.GastoskwelaDatabase
@@ -44,7 +45,7 @@ class AllowanceSetupActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_allowance_setup)
+        setScreen(R.layout.activity_allowance_setup)
 
         selectedFrequency = savedInstanceState
             ?.getString("selectedFrequency") ?: "Daily"
@@ -155,13 +156,13 @@ class AllowanceSetupActivity : AppCompatActivity() {
             if (currentStep == 2) View.VISIBLE else View.GONE
 
         if (currentStep == 1) {
-            titleText.text = "Set Your Allowance"
-            subtitleText.text = "You can change this anytime."
-            nextButton.text = "Next"
+            titleText.setText(R.string.setup_title)
+            subtitleText.setText(R.string.setup_subtitle)
+            nextButton.setText(R.string.next)
         } else {
-            titleText.text = "Allowance Details"
-            subtitleText.text = "Enter your custom allowance."
-            nextButton.text = "Save & Continue"
+            titleText.setText(R.string.allowance_details)
+            subtitleText.setText(R.string.setup_custom)
+            nextButton.setText(R.string.save_continue)
         }
 
         setupScroll.post {
@@ -299,10 +300,10 @@ class AllowanceSetupActivity : AppCompatActivity() {
                 getSharedPreferences(
                     "gastoskwela_preferences",
                     MODE_PRIVATE
-                ).edit()
-                    .putBoolean("allowance_setup_completed", true)
-                    .putString("allowance_frequency", selectedFrequency)
-                    .apply()
+                ).edit {
+                    putBoolean("allowance_setup_completed", true)
+                    putString("allowance_frequency", selectedFrequency)
+                }
 
                 // Smooth transition to Dashboard
                 startActivity(

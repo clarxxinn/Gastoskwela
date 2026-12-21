@@ -3,8 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#FFFFFF">
+    android:layout_height="match_parent">
 
     <ImageButton
         android:id="@+id/btnSetupBack"
@@ -13,7 +12,7 @@
         android:layout_marginStart="20dp"
         android:layout_marginTop="14dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Back"
+        android:contentDescription="@string/back"
         android:padding="12dp"
         android:src="@drawable/ic_setup_back"
         app:layout_constraintStart_toStartOf="parent"
@@ -46,7 +45,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/poppins_bold"
                 android:includeFontPadding="false"
-                android:text="Set Your Allowance"
+                android:text="@string/setup_title"
                 android:textColor="#15182C"
                 android:textSize="23sp" />
 
@@ -56,7 +55,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
                 android:fontFamily="@font/poppins_regular"
-                android:text="You can change this anytime."
+                android:text="@string/setup_subtitle"
                 android:textColor="#727B99"
                 android:textSize="13sp" />
 
@@ -71,7 +70,8 @@
                 <LinearLayout
                     android:id="@+id/cardDaily"
                     android:layout_width="match_parent"
-                    android:layout_height="70dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="70dp"
                     android:background="@drawable/bg_setup_card_selected"
                     android:clickable="true"
                     android:focusable="true"
@@ -84,7 +84,7 @@
                         android:id="@+id/iconDaily"
                         android:layout_width="28dp"
                         android:layout_height="28dp"
-                        android:contentDescription="Daily allowance"
+                        android:contentDescription="@string/daily_icon"
                         android:src="@drawable/ic_setup_calendar" />
 
                     <LinearLayout
@@ -99,7 +99,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/poppins_bold"
                             android:includeFontPadding="false"
-                            android:text="Daily Allowance"
+                            android:text="@string/daily_allowance"
                             android:textColor="#15182C"
                             android:textSize="13sp" />
 
@@ -109,7 +109,7 @@
                             android:layout_marginTop="2dp"
                             android:fontFamily="@font/poppins_regular"
                             android:includeFontPadding="false"
-                            android:text="e.g. ₱200 per day"
+                            android:text="@string/daily_example"
                             android:textColor="#8189A4"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -118,7 +118,8 @@
                 <LinearLayout
                     android:id="@+id/cardWeekly"
                     android:layout_width="match_parent"
-                    android:layout_height="70dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="70dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_setup_card_unselected"
                     android:clickable="true"
@@ -131,7 +132,7 @@
                     <ImageView
                         android:layout_width="28dp"
                         android:layout_height="28dp"
-                        android:contentDescription="Weekly allowance"
+                        android:contentDescription="@string/weekly_icon"
                         android:src="@drawable/ic_setup_calendar" />
 
                     <LinearLayout
@@ -146,7 +147,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/poppins_bold"
                             android:includeFontPadding="false"
-                            android:text="Weekly Allowance"
+                            android:text="@string/weekly_allowance"
                             android:textColor="#15182C"
                             android:textSize="13sp" />
 
@@ -156,7 +157,7 @@
                             android:layout_marginTop="2dp"
                             android:fontFamily="@font/poppins_regular"
                             android:includeFontPadding="false"
-                            android:text="e.g. ₱1,000 per week"
+                            android:text="@string/weekly_example"
                             android:textColor="#8189A4"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -165,7 +166,8 @@
                 <LinearLayout
                     android:id="@+id/cardMonthly"
                     android:layout_width="match_parent"
-                    android:layout_height="70dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="70dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_setup_card_unselected"
                     android:clickable="true"
@@ -178,7 +180,7 @@
                     <ImageView
                         android:layout_width="28dp"
                         android:layout_height="28dp"
-                        android:contentDescription="Monthly allowance"
+                        android:contentDescription="@string/monthly_icon"
                         android:src="@drawable/ic_setup_calendar" />
 
                     <LinearLayout
@@ -193,7 +195,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/poppins_bold"
                             android:includeFontPadding="false"
-                            android:text="Monthly Allowance"
+                            android:text="@string/monthly_allowance"
                             android:textColor="#15182C"
                             android:textSize="13sp" />
 
@@ -203,7 +205,7 @@
                             android:layout_marginTop="2dp"
                             android:fontFamily="@font/poppins_regular"
                             android:includeFontPadding="false"
-                            android:text="e.g. ₱4,000 per month"
+                            android:text="@string/monthly_example"
                             android:textColor="#8189A4"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -212,7 +214,8 @@
                 <LinearLayout
                     android:id="@+id/cardCustom"
                     android:layout_width="match_parent"
-                    android:layout_height="70dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="70dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_setup_card_unselected"
                     android:clickable="true"
@@ -225,7 +228,7 @@
                     <ImageView
                         android:layout_width="28dp"
                         android:layout_height="28dp"
-                        android:contentDescription="Custom allowance"
+                        android:contentDescription="@string/custom_icon"
                         android:src="@drawable/ic_setup_calendar" />
 
                     <LinearLayout
@@ -240,7 +243,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/poppins_bold"
                             android:includeFontPadding="false"
-                            android:text="Custom / Irregular"
+                            android:text="@string/custom_allowance"
                             android:textColor="#15182C"
                             android:textSize="13sp" />
 
@@ -250,7 +253,7 @@
                             android:layout_marginTop="2dp"
                             android:fontFamily="@font/poppins_regular"
                             android:includeFontPadding="false"
-                            android:text="Set your own schedule"
+                            android:text="@string/custom_example"
                             android:textColor="#8189A4"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -271,7 +274,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_regular"
-                    android:text="Custom / Irregular allowance selected."
+                    android:text="@string/custom_selected"
                     android:textColor="#727B99"
                     android:textSize="13sp" />
 
@@ -281,7 +284,7 @@
                     android:layout_marginTop="24dp"
                     android:layout_marginBottom="8dp"
                     android:fontFamily="@font/poppins_bold"
-                    android:text="Allowance Amount (₱)"
+                    android:text="@string/allowance_amount"
                     android:textColor="#15182C"
                     android:textSize="14sp" />
 
@@ -298,7 +301,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_regular"
-                        android:hint="e.g. 200"
+                        android:hint="@string/allowance_amount_hint"
                         android:inputType="numberDecimal"
                         android:singleLine="true"
                         android:textColor="#15182C"
@@ -312,7 +315,7 @@
                     android:layout_marginTop="18dp"
                     android:layout_marginBottom="8dp"
                     android:fontFamily="@font/poppins_bold"
-                    android:text="Allowance Source"
+                    android:text="@string/allowance_source"
                     android:textColor="#15182C"
                     android:textSize="14sp" />
 
@@ -329,7 +332,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_regular"
-                        android:hint="e.g. Parents"
+                        android:hint="@string/allowance_source_hint"
                         android:inputType="textCapSentences"
                         android:singleLine="true"
                         android:textColor="#15182C"
@@ -343,12 +346,13 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSetupNext"
         android:layout_width="0dp"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
         android:layout_marginStart="26dp"
         android:layout_marginEnd="26dp"
-        android:layout_marginBottom="36dp"
+        android:layout_marginBottom="12dp"
         android:fontFamily="@font/poppins_bold"
-        android:text="Next"
+        android:text="@string/next"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
         android:textSize="15sp"

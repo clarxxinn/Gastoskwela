@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.View
 import com.clarxxinn.gastoskwela.utils.MoneyUtils
 import java.text.NumberFormat
@@ -73,6 +74,8 @@ class ReportsChartView @JvmOverloads constructor(
         }
 
         barLabels = labels
+        // Provide space for every label. The parent can scroll on smaller screens.
+        minimumWidth = (dp(60f) + values.size * sp(42f)).toInt()
 
         invalidate()
     }
@@ -156,7 +159,7 @@ class ReportsChartView @JvmOverloads constructor(
             totalCentavos
         )
 
-        val maxTextWidth = radius * 1.65f
+        val maxTextWidth = radius * 1.2f
 
         while (
             paint.measureText(amountText) > maxTextWidth &&
@@ -164,6 +167,8 @@ class ReportsChartView @JvmOverloads constructor(
         ) {
             paint.textSize -= sp(0.5f)
         }
+
+        if (paint.measureText(amountText) > maxTextWidth) return
 
         canvas.drawText(
             amountText,
@@ -430,6 +435,8 @@ class ReportsChartView @JvmOverloads constructor(
             paint.textSize = sp(7f)
         }
 
+        if (paint.measureText(label) > cellWidth * 0.95f) return
+
         canvas.drawText(
             label,
             centerX,
@@ -574,6 +581,6 @@ class ReportsChartView @JvmOverloads constructor(
     }
 
     private fun sp(value: Float): Float {
-        return value * resources.displayMetrics.scaledDensity
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)
     }
 }

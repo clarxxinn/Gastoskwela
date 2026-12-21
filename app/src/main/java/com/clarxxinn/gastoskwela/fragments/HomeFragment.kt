@@ -1,5 +1,6 @@
 package com.clarxxinn.gastoskwela.fragments
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
@@ -11,11 +12,13 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.clarxxinn.gastoskwela.AddExpenseActivity
 import com.clarxxinn.gastoskwela.MainActivity
 import com.clarxxinn.gastoskwela.R
 import com.clarxxinn.gastoskwela.data.Allowance
 import com.clarxxinn.gastoskwela.data.Expense
 import com.clarxxinn.gastoskwela.data.GastoskwelaDatabase
+import com.clarxxinn.gastoskwela.utils.FinanceCalculator
 import com.clarxxinn.gastoskwela.utils.MoneyUtils
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -38,15 +41,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         savedInstanceState: Bundle?
     ) {
         super.onViewCreated(view, savedInstanceState)
-
-        val dateFormatter = DateTimeFormatter.ofPattern(
-            "'Today,' MMM d, yyyy",
-            Locale.ENGLISH
-        )
-
-        view.findViewById<TextView>(
-            R.id.tvHomeDate
-        ).text = LocalDate.now().format(dateFormatter)
 
         setupNavigation(view)
 
@@ -73,12 +67,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         view.findViewById<View>(
             R.id.btnHomeExpenses
         ).setOnClickListener {
-            openTab(R.id.nav_expenses)
+            startActivity(Intent(requireContext(), AddExpenseActivity::class.java))
         }
 
         view.findViewById<View>(
             R.id.btnHomeAllowance
         ).setOnClickListener {
+            parentFragmentManager.setFragmentResult(AllowanceFragment.ADD_REQUEST, Bundle())
             openTab(R.id.nav_allowance)
         }
 
@@ -108,17 +103,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         view: View,
         data: DashboardData
     ) {
-        val totalAllowance = data.allowances.sumOf {
-            it.amountCentavos
-        }
+        val asOf = LocalDate.now()
+        view.findViewById<TextView>(R.id.tvHomeDate).text =
+            asOf.format(DateTimeFormatter.ofPattern("'Today,' MMM d, yyyy", Locale.ENGLISH))
+        val summary = FinanceCalculator.calculateThrough(data.allowances, data.expenses, asOf)
+        val totalAllowance = summary.totalAllowanceCentavos
+        val totalExpenses = summary.totalSpentCentavos
+        val remaining = summary.remainingBalanceCentavos
 
-        val totalExpenses = data.expenses.sumOf {
-            it.amountCentavos
-        }
-
-        val remaining = totalAllowance - totalExpenses
-
-        val today = LocalDate.now().toString()
+        val today = asOf.toString()
 
         val todayExpenses = data.expenses
             .filter { it.date == today }
@@ -153,7 +146,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         updateRecentExpenses(
             view = view,
-            expenses = data.expenses
+            expenses = data.expenses.filter { FinanceCalculator.isPosted(it.date, asOf) }
         )
     }
 
@@ -175,7 +168,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         )
 
         if (allowance <= 0L) {
-            percentageView.text = "0%"
+            percentageView.text = getString(R.string.zero_percent)
             progressBar.progress = 0
 
             insightView.text = if (spending > 0L) {
@@ -197,7 +190,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             .toInt()
 
         progressBar.progress = displayPercent
-        percentageView.text = "$displayPercent%"
+        percentageView.text = getString(R.string.percentage, displayPercent)
 
         insightView.text = when {
             remaining < 0L ->
@@ -209,7 +202,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             remainingPercent <= 20.0 ->
                 "Budget alert! Your allowance is running low."
 
-            remainingPercent <= 50.0 ->
+            remainingPercent == 50.0 ->
+                "You’ve used half your allowance."
+
+            remainingPercent < 50.0 ->
                 "You've used more than half your allowance."
 
             else ->
@@ -283,7 +279,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             if (recent.isEmpty()) View.VISIBLE else View.GONE
 
         emptyView.text =
-            "No expenses yet. Tap Add Expense to get started."
+            getString(R.string.home_expense_prompt)
 
         val today = LocalDate.now().toString()
 
@@ -319,7 +315,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             )
 
             amountView.text =
-                "-${money(expense.amountCentavos)}"
+                getString(R.string.negative_money, money(expense.amountCentavos))
 
             amountView.setTextColor(
                 ContextCompat.getColor(

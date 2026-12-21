@@ -1,9 +1,11 @@
 package com.clarxxinn.gastoskwela
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.Fragment
 import com.clarxxinn.gastoskwela.fragments.AllowanceFragment
 import com.clarxxinn.gastoskwela.fragments.ExpensesFragment
@@ -22,13 +24,38 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
 
-        setContentView(R.layout.activity_main)
+        if (savedInstanceState == null && intent.action == Intent.ACTION_MAIN) {
+            val preferences = getSharedPreferences("gastoskwela_preferences", MODE_PRIVATE)
+            val setup = when {
+                !preferences.getBoolean("onboarding_completed", false) -> OnboardingActivity::class.java
+                !preferences.getBoolean("allowance_setup_completed", false) -> AllowanceSetupActivity::class.java
+                else -> null
+            }
+            if (setup != null) {
+                splash.setKeepOnScreenCondition { true }
+                startActivity(Intent(this, setup))
+                finish()
+                return
+            }
+        }
+
+        setScreen(R.layout.activity_main)
 
         bottomNavigation = findViewById(
             R.id.bottomNavigation
         )
+
+        currentTabId = savedInstanceState?.getInt(KEY_SELECTED_TAB)
+            ?.takeIf { bottomNavigation.menu.findItem(it) != null } ?: R.id.nav_home
+        bottomNavigation.selectedItemId = currentTabId
+        if (supportFragmentManager.findFragmentById(R.id.fragmentContainer) == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, createFragment(currentTabId) ?: HomeFragment())
+                .commit()
+        }
 
         bottomNavigation.setOnItemSelectedListener { item ->
 
@@ -57,45 +84,6 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
-        val restoredTab = savedInstanceState?.getInt(
-            KEY_SELECTED_TAB,
-            R.id.nav_home
-        ) ?: R.id.nav_home
-
-        val validTab = if (
-            createFragment(restoredTab) != null
-        ) {
-            restoredTab
-        } else {
-            R.id.nav_home
-        }
-
-        if (savedInstanceState != null) {
-            currentTabId = validTab
-        }
-
-        bottomNavigation.selectedItemId = validTab
-
-        if (
-            supportFragmentManager.findFragmentById(
-                R.id.fragmentContainer
-            ) == null
-        ) {
-            val fragment = createFragment(
-                validTab
-            ) ?: HomeFragment()
-
-            supportFragmentManager.beginTransaction()
-                .setReorderingAllowed(true)
-                .replace(
-                    R.id.fragmentContainer,
-                    fragment
-                )
-                .commit()
-
-            currentTabId = validTab
-        }
-
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
@@ -122,7 +110,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun selectTab(itemId: Int) {
-        if (createFragment(itemId) == null) {
+        if (bottomNavigation.menu.findItem(itemId) == null) {
             return
         }
 

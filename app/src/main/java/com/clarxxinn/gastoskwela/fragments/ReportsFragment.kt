@@ -247,13 +247,13 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             R.id.btnReportMonth
         )
 
-        periodButton.text = "$selectedPeriod  ⌄"
+        periodButton.text = getString(R.string.selector, selectedPeriod)
 
         val currentRange = getDateRange()
         val start = currentRange.first
         val end = currentRange.second
 
-        dateButton.text = "${getDateLabel(start, end)}  ⌄"
+        dateButton.text = getString(R.string.selector, getDateLabel(start, end))
 
         val previousRange = getPreviousDateRange(start)
 
@@ -541,7 +541,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             val percentageText = TextView(
                 requireContext()
             ).apply {
-                text = "$percentage%"
+                text = getString(R.string.percentage, percentage)
                 textSize = 10f
                 setTextColor(
                     Color.rgb(55, 65, 81)
@@ -570,7 +570,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             when (selectedPeriod) {
 
                 "Daily" -> {
-                    trendTitle.text = "Daily Spending Trend"
+                    trendTitle.setText(R.string.daily_trend)
 
                     val values = listOf(
                         expenses.sumOf { expense ->
@@ -591,7 +591,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                 }
 
                 "Weekly" -> {
-                    trendTitle.text = "Daily Spending Trend"
+                    trendTitle.setText(R.string.daily_trend)
 
                     val values = MutableList(7) { 0L }
 
@@ -622,7 +622,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                 }
 
                 "Yearly" -> {
-                    trendTitle.text = "Monthly Spending Trend"
+                    trendTitle.setText(R.string.monthly_trend)
 
                     val values = MutableList(12) { 0L }
 
@@ -651,7 +651,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                 }
 
                 else -> {
-                    trendTitle.text = "Weekly Spending Trend"
+                    trendTitle.setText(R.string.weekly_trend)
 
                     val values = MutableList(5) { 0L }
 

@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
 import com.google.android.material.button.MaterialButton
 
 class OnboardingActivity : AppCompatActivity() {
@@ -20,15 +21,15 @@ class OnboardingActivity : AppCompatActivity() {
     private var currentPage = 0
 
     private val titles = listOf(
-        "Track Your\nStudent Life Expenses",
-        "Understand\nYour Spending",
-        "Reach Your\nFinancial Goals"
+        R.string.onboarding_expenses_title,
+        R.string.onboarding_reports_title,
+        R.string.onboarding_goals_title
     )
 
     private val descriptions = listOf(
-        "Track your baon, pamasahe,\npagkain, and daily expenses.",
-        "View reports and charts to see\nwhere your money goes.",
-        "Set budgets, save for your goals,\nand manage your gastos wisely."
+        R.string.onboarding_expenses_body,
+        R.string.onboarding_reports_body,
+        R.string.onboarding_goals_body
     )
 
     private val illustrations = listOf(
@@ -39,7 +40,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_onboarding)
+        setScreen(R.layout.activity_onboarding)
 
         illustration = findViewById(R.id.imgOnboarding)
         titleText = findViewById(R.id.tvOnboardingTitle)
@@ -74,8 +75,8 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun showPage() {
-        titleText.text = titles[currentPage]
-        descriptionText.text = descriptions[currentPage]
+        titleText.setText(titles[currentPage])
+        descriptionText.setText(descriptions[currentPage])
 
         illustration.setImageResource(
             illustrations[currentPage]
@@ -91,11 +92,7 @@ class OnboardingActivity : AppCompatActivity() {
             )
         }
 
-        nextButton.text = if (currentPage == 2) {
-            "Get Started"
-        } else {
-            "Next"
-        }
+        nextButton.setText(if (currentPage == 2) R.string.get_started else R.string.next)
 
         skipButton.visibility = if (currentPage == 2) {
             View.INVISIBLE
@@ -108,9 +105,9 @@ class OnboardingActivity : AppCompatActivity() {
         getSharedPreferences(
             "gastoskwela_preferences",
             MODE_PRIVATE
-        ).edit()
-            .putBoolean("onboarding_completed", true)
-            .apply()
+        ).edit {
+            putBoolean("onboarding_completed", true)
+        }
 
         startActivity(
             Intent(

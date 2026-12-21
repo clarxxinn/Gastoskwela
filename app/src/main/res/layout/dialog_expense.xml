@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#FFFFFF"
     android:fillViewport="true">
 
     <LinearLayout
@@ -17,7 +16,7 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Amount (₱)"
+            android:hint="@string/amount_pesos"
             app:boxCornerRadiusTopStart="12dp"
             app:boxCornerRadiusTopEnd="12dp"
             app:boxCornerRadiusBottomStart="12dp"
@@ -37,7 +36,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:hint="Category">
+            android:labelFor="@id/etExpenseCategory"
+            android:hint="@string/category">
 
             <AutoCompleteTextView
                 android:id="@+id/etExpenseCategory"
@@ -52,7 +52,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:hint="Description">
+            android:hint="@string/description">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etExpenseDescription"
@@ -68,7 +68,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Select Date"
+            android:text="@string/select_date_title"
             android:textAllCaps="false" />
 
         <com.google.android.material.textfield.TextInputLayout
@@ -76,7 +76,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:hint="Notes (Optional)">
+            android:hint="@string/notes_optional">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etExpenseNotes"

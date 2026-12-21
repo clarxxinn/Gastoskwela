@@ -143,6 +143,8 @@ abstract class GastoskwelaDatabase : RoomDatabase() {
 
             return INSTANCE ?: synchronized(this) {
 
+                INSTANCE?.let { return it }
+
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     GastoskwelaDatabase::class.java,

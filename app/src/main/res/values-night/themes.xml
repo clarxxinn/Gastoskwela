@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Keep Gastoskwela light even when the phone uses dark mode. -->
-    <style name="Theme.Gastoskwela"
-        parent="Theme.MaterialComponents.Light.NoActionBar" />
-</resources>

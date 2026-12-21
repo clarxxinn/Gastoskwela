@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
-    id("com.google.devtools.ksp")
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -43,22 +43,12 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
 
-    // Material Design
-    implementation("com.google.android.material:material:1.12.0")
-
-    // Room Database
-    implementation("androidx.room:room-runtime:2.8.5")
-    ksp("androidx.room:room-compiler:2.8.5")
-
-    // Kotlin Coroutines
-    implementation(
-        "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
-    )
-
-    // Android Lifecycle
-    implementation(
-        "androidx.lifecycle:lifecycle-runtime-ktx:2.9.4"
-    )
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.material)
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
 
     // Testing
     testImplementation(libs.junit)

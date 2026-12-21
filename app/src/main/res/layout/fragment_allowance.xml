@@ -3,13 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#F8FAFF">
+    android:orientation="vertical">
 
     <!-- HEADER -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
@@ -21,14 +21,14 @@
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_add_expense_back"
-            android:contentDescription="Back" />
+            android:contentDescription="@string/back" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="Allowance"
+            android:text="@string/allowance"
             android:textColor="#20263A"
             android:textSize="18sp"
             android:fontFamily="@font/poppins_semibold" />
@@ -40,6 +40,7 @@
 
     <!-- TABS -->
     <LinearLayout
+        android:baselineAligned="false"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginStart="20dp"
@@ -60,10 +61,9 @@
             <TextView
                 android:id="@+id/tvAllowanceOverviewTab"
                 android:layout_width="wrap_content"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="45dp"
                 android:gravity="center"
-                android:text="Overview"
+                android:text="@string/overview"
                 android:textColor="#6547ED"
                 android:textSize="13sp"
                 android:fontFamily="@font/poppins_semibold" />
@@ -89,10 +89,9 @@
             <TextView
                 android:id="@+id/tvAllowanceHistoryTab"
                 android:layout_width="wrap_content"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="45dp"
                 android:gravity="center"
-                android:text="History"
+                android:text="@string/history"
                 android:textColor="#929AB2"
                 android:textSize="13sp"
                 android:fontFamily="@font/poppins_medium" />
@@ -153,7 +152,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Current Balance"
+                            android:text="@string/current_balance"
                             android:textColor="#EAE3FF"
                             android:textSize="12sp"
                             android:fontFamily="@font/poppins_medium" />
@@ -163,7 +162,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="7dp"
-                            android:text="₱0.00"
+                            android:text="@string/zero_pesos"
                             android:textColor="#FFFFFF"
                             android:textSize="28sp"
                             android:fontFamily="@font/poppins_bold" />
@@ -172,9 +171,9 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="5dp"
-                            android:text="Your remaining student budget"
+                            android:text="@string/student_budget"
                             android:textColor="#EAE3FF"
-                            android:textSize="10sp"
+                            android:textSize="11sp"
                             android:fontFamily="@font/poppins_regular" />
                     </LinearLayout>
 
@@ -183,11 +182,11 @@
                         android:layout_height="48dp"
                         android:padding="8dp"
                         android:src="@drawable/ic_allowance_wallet"
-                        android:contentDescription="Wallet" />
+                        android:contentDescription="@string/wallet" />
                 </LinearLayout>
 
                 <!-- TOTAL CARDS -->
-                <LinearLayout
+                <com.clarxxinn.gastoskwela.views.AdaptiveRow
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -206,13 +205,13 @@
                             android:layout_width="25dp"
                             android:layout_height="25dp"
                             android:src="@drawable/ic_allowance_income"
-                            android:contentDescription="Received" />
+                            android:contentDescription="@string/received" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="Total Received"
+                            android:text="@string/total_received"
                             android:textColor="#6B7280"
                             android:textSize="11sp"
                             android:fontFamily="@font/poppins_regular" />
@@ -222,7 +221,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
-                            android:text="₱0.00"
+                            android:text="@string/zero_pesos"
                             android:textColor="#1F2937"
                             android:textSize="17sp"
                             android:fontFamily="@font/poppins_bold" />
@@ -241,13 +240,13 @@
                             android:layout_width="25dp"
                             android:layout_height="25dp"
                             android:src="@drawable/ic_allowance_spent"
-                            android:contentDescription="Spent" />
+                            android:contentDescription="@string/spent" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="Total Spent"
+                            android:text="@string/total_spent"
                             android:textColor="#6B7280"
                             android:textSize="11sp"
                             android:fontFamily="@font/poppins_regular" />
@@ -257,20 +256,21 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
-                            android:text="₱0.00"
+                            android:text="@string/zero_pesos"
                             android:textColor="#1F2937"
                             android:textSize="17sp"
                             android:fontFamily="@font/poppins_bold" />
                     </LinearLayout>
-                </LinearLayout>
+                </com.clarxxinn.gastoskwela.views.AdaptiveRow>
 
                 <!-- ADD ALLOWANCE BEFORE SUMMARY -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddAllowance"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="50dp"
                     android:layout_marginTop="15dp"
-                    android:text="Add Allowance"
+                    android:text="@string/add_allowance"
                     android:textAllCaps="false"
                     android:textSize="13sp"
                     android:textColor="#FFFFFF"
@@ -294,7 +294,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Financial Summary"
+                        android:text="@string/financial_summary"
                         android:textColor="#1F2937"
                         android:textSize="15sp"
                         android:fontFamily="@font/poppins_semibold" />
@@ -302,9 +302,9 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Received / Spent"
+                        android:text="@string/received_spent"
                         android:textColor="#929AB2"
-                        android:textSize="10sp"
+                        android:textSize="11sp"
                         android:fontFamily="@font/poppins_regular" />
                 </LinearLayout>
 
@@ -328,7 +328,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Recent Allowance"
+                        android:text="@string/recent_allowance"
                         android:textColor="#1F2937"
                         android:textSize="15sp"
                         android:fontFamily="@font/poppins_semibold" />
@@ -337,9 +337,9 @@
                         android:id="@+id/tvAllowanceCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0 records"
+                        android:text="@string/no_records"
                         android:textColor="#929AB2"
-                        android:textSize="10sp"
+                        android:textSize="11sp"
                         android:fontFamily="@font/poppins_regular" />
                 </LinearLayout>
 
@@ -349,7 +349,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="22dp"
                     android:gravity="center"
-                    android:text="No allowance records yet."
+                    android:text="@string/empty_allowance"
                     android:textColor="#929AB2"
                     android:textSize="12sp"
                     android:fontFamily="@font/poppins_regular" />
@@ -370,36 +370,25 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <LinearLayout
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    app:drawableEndCompat="@drawable/ic_allowance_calendar"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Financial History"
-                        android:textColor="#1F2937"
-                        android:textSize="15sp"
-                        android:fontFamily="@font/poppins_semibold" />
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:src="@drawable/ic_allowance_calendar"
-                        android:contentDescription="Calendar" />
-                </LinearLayout>
+                    android:text="@string/financial_history"
+                    android:textColor="#1F2937"
+                    android:textSize="15sp"
+                    android:fontFamily="@font/poppins_semibold" />
 
                 <!-- PERIOD SELECTOR -->
                 <TextView
                     android:id="@+id/btnOverviewPeriod"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_marginTop="14dp"
                     android:gravity="center"
-                    android:text="Daily  ⌄"
+                    android:text="@string/daily_selector"
                     android:textColor="#6547ED"
                     android:textSize="13sp"
                     android:fontFamily="@font/poppins_semibold"
@@ -418,9 +407,10 @@
                     <TextView
                         android:id="@+id/btnOverviewPrevious"
                         android:layout_width="40dp"
-                        android:layout_height="44dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:gravity="center"
-                        android:text="‹"
+                        android:text="@string/previous_arrow"
                         android:textSize="28sp"
                         android:textColor="#6547ED"
                         android:clickable="true"
@@ -429,10 +419,11 @@
                     <TextView
                         android:id="@+id/btnOverviewDate"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:layout_weight="1"
                         android:gravity="center"
-                        android:text="Select date"
+                        android:text="@string/select_date"
                         android:textColor="#374151"
                         android:textSize="12sp"
                         android:fontFamily="@font/poppins_medium"
@@ -442,9 +433,10 @@
                     <TextView
                         android:id="@+id/btnOverviewNext"
                         android:layout_width="40dp"
-                        android:layout_height="44dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:gravity="center"
-                        android:text="›"
+                        android:text="@string/next_arrow"
                         android:textSize="28sp"
                         android:textColor="#6547ED"
                         android:clickable="true"
@@ -463,7 +455,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Remaining Balance"
+                        android:text="@string/remaining_balance"
                         android:textColor="#EAE3FF"
                         android:textSize="12sp"
                         android:fontFamily="@font/poppins_medium" />
@@ -473,7 +465,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="7dp"
-                        android:text="₱0.00"
+                        android:text="@string/zero_pesos"
                         android:textColor="#FFFFFF"
                         android:textSize="27sp"
                         android:fontFamily="@font/poppins_bold" />
@@ -483,14 +475,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Opening balance: ₱0.00"
+                        android:text="@string/opening_balance_zero"
                         android:textColor="#EAE3FF"
-                        android:textSize="10sp"
+                        android:textSize="11sp"
                         android:fontFamily="@font/poppins_regular" />
                 </LinearLayout>
 
                 <!-- HISTORY TOTALS -->
-                <LinearLayout
+                <com.clarxxinn.gastoskwela.views.AdaptiveRow
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -508,7 +500,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Received"
+                            android:text="@string/received"
                             android:textColor="#6B7280"
                             android:textSize="11sp"
                             android:fontFamily="@font/poppins_regular" />
@@ -518,7 +510,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="5dp"
-                            android:text="₱0.00"
+                            android:text="@string/zero_pesos"
                             android:textColor="#16A34A"
                             android:textSize="17sp"
                             android:fontFamily="@font/poppins_bold" />
@@ -536,7 +528,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Spent"
+                            android:text="@string/spent"
                             android:textColor="#6B7280"
                             android:textSize="11sp"
                             android:fontFamily="@font/poppins_regular" />
@@ -546,19 +538,19 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="5dp"
-                            android:text="₱0.00"
+                            android:text="@string/zero_pesos"
                             android:textColor="#DC2626"
                             android:textSize="17sp"
                             android:fontFamily="@font/poppins_bold" />
                     </LinearLayout>
-                </LinearLayout>
+                </com.clarxxinn.gastoskwela.views.AdaptiveRow>
 
                 <!-- EXPENSE BREAKDOWN -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
-                    android:text="Where Your Allowance Went"
+                    android:text="@string/allowance_breakdown"
                     android:textColor="#1F2937"
                     android:textSize="15sp"
                     android:fontFamily="@font/poppins_semibold" />
@@ -569,7 +561,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="22dp"
                     android:gravity="center"
-                    android:text="No expenses for this period."
+                    android:text="@string/empty_period"
                     android:textColor="#929AB2"
                     android:textSize="12sp"
                     android:fontFamily="@font/poppins_regular" />

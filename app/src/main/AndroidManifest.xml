@@ -12,33 +12,37 @@
         android:theme="@style/Theme.Gastoskwela">
 
         <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Gastoskwela.Starting"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Preserve launcher shortcuts created before the system splash migration. -->
+        <activity-alias
             android:name=".SplashActivity"
-            android:exported="true"
-            android:screenOrientation="portrait">
+            android:targetActivity=".MainActivity"
+            android:exported="true">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <activity
             android:name=".OnboardingActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+            android:theme="@style/Theme.Gastoskwela.Setup"
+            android:exported="false" />
 
         <activity
             android:name=".AllowanceSetupActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-
-        <activity
-            android:name=".MainActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:theme="@style/Theme.Gastoskwela.Setup"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false" />
 
         <activity
             android:name=".AddExpenseActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="false" />
 
     </application>

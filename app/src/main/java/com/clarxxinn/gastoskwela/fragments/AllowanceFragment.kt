@@ -14,6 +14,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -23,10 +24,12 @@ import com.clarxxinn.gastoskwela.R
 import com.clarxxinn.gastoskwela.data.Allowance
 import com.clarxxinn.gastoskwela.data.Expense
 import com.clarxxinn.gastoskwela.data.GastoskwelaDatabase
+import com.clarxxinn.gastoskwela.utils.FinanceCalculator
 import com.clarxxinn.gastoskwela.utils.MoneyUtils
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.DayOfWeek
@@ -37,6 +40,12 @@ import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
 class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
+
+    companion object {
+        const val ADD_REQUEST = "add_allowance"
+    }
+
+    private val editor = RecordEditor()
 
     private val database by lazy {
         GastoskwelaDatabase.getDatabase(requireContext())
@@ -75,6 +84,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
         savedInstanceState: Bundle?
     ) {
         super.onViewCreated(view, savedInstanceState)
+        editor.attach(viewLifecycleOwner, savedInstanceState)
 
         selectedTab = savedInstanceState
             ?.getInt("selectedTab", 0) ?: 0
@@ -95,6 +105,9 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
 
         setupTabs(view)
         setupHistoryControls(view)
+        parentFragmentManager.setFragmentResultListener(ADD_REQUEST, viewLifecycleOwner) { _, _ ->
+            showAllowanceDialog()
+        }
 
         view.findViewById<View>(
             R.id.btnAllowanceBack
@@ -127,12 +140,17 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
                     renderQuickSummary(view)
                     renderAllowanceRecords(view)
                     renderHistory(view)
+                    editor.restore { id ->
+                        if (id == 0) showAllowanceDialog()
+                        else allowances.find { it.id == id }?.let { showAllowanceDialog(it) }
+                    }
                 }
             }
         }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        editor.save(outState)
         outState.putInt("selectedTab", selectedTab)
         outState.putString("selectedPeriod", selectedPeriod)
         outState.putString(
@@ -233,25 +251,10 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
 
     private fun renderBalance(view: View) {
 
-        val today = LocalDate.now()
-
-        val received = allowances
-            .filter {
-                onOrBefore(it.date, today)
-            }
-            .sumOf {
-                it.amountCentavos
-            }
-
-        val spent = expenses
-            .filter {
-                onOrBefore(it.date, today)
-            }
-            .sumOf {
-                it.amountCentavos
-            }
-
-        val balance = received - spent
+        val summary = FinanceCalculator.calculateThrough(allowances, expenses, LocalDate.now())
+        val received = summary.totalAllowanceCentavos
+        val spent = summary.totalSpentCentavos
+        val balance = summary.remainingBalanceCentavos
 
         view.findViewById<TextView>(
             R.id.tvAllowanceBalance
@@ -310,7 +313,9 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
         )
 
         container.removeAllViews()
-        container.columnCount = 2
+        container.columnCount = if (resources.configuration.screenWidthDp < 360 ||
+            resources.configuration.fontScale > 1.3f
+        ) 1 else 2
         container.orientation = GridLayout.HORIZONTAL
 
         ranges.forEach { (title, start, end) ->
@@ -547,7 +552,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
 
         view.findViewById<TextView>(
             R.id.btnOverviewPeriod
-        ).text = "$selectedPeriod  ⌄"
+        ).text = getString(R.string.selector, selectedPeriod)
 
         view.findViewById<TextView>(
             R.id.btnOverviewDate
@@ -565,15 +570,8 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
             it.amountCentavos
         }
 
-        val receivedToDate = allowances
-            .filter { onOrBefore(it.date, end) }
-            .sumOf { it.amountCentavos }
-
-        val spentToDate = expenses
-            .filter { onOrBefore(it.date, end) }
-            .sumOf { it.amountCentavos }
-
-        val remaining = receivedToDate - spentToDate
+        val remaining = FinanceCalculator.calculateThrough(allowances, expenses, end)
+            .remainingBalanceCentavos
         val opening = remaining - received + spent
 
         view.findViewById<TextView>(
@@ -582,7 +580,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
 
         view.findViewById<TextView>(
             R.id.tvOverviewOpening
-        ).text = "Opening balance: ${MoneyUtils.format(opening)}"
+        ).text = getString(R.string.opening_balance, MoneyUtils.format(opening))
 
         view.findViewById<TextView>(
             R.id.tvHistoryReceived
@@ -836,7 +834,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
             }
         )
 
-        count.text = "${sorted.size} records"
+        count.text = resources.getQuantityString(R.plurals.record_count, sorted.size, sorted.size)
 
         empty.visibility =
             if (sorted.isEmpty()) {
@@ -872,7 +870,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
             ).apply {
                 gravity = Gravity.CENTER
                 background = rounded(
-                    Color.parseColor("#F0EEFF"),
+                    "#F0EEFF".toColorInt(),
                     12,
                     "#F0EEFF"
                 )
@@ -1006,7 +1004,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
             )
 
         var allowanceDate =
-            existing?.date ?: LocalDate.now().toString()
+            editor.restoredDate ?: existing?.date ?: LocalDate.now().toString()
 
         dateButton.text = allowanceDate
 
@@ -1021,7 +1019,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
         }
 
         dateButton.setOnClickListener {
-            val date = LocalDate.parse(allowanceDate)
+            val date = runCatching { LocalDate.parse(allowanceDate) }.getOrDefault(LocalDate.now())
 
             DatePickerDialog(
                 requireContext(),
@@ -1087,6 +1085,8 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
 
                 if (!valid) return@setOnClickListener
 
+                val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                save.isEnabled = false
                 val record = Allowance(
                     id = existing?.id ?: 0,
                     amountCentavos = amount!!,
@@ -1103,7 +1103,10 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
                             allowanceDao.updateAllowance(record)
                         }
                         dialog.dismiss()
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
+                        save.isEnabled = true
                         Toast.makeText(
                             requireContext(),
                             "Unable to save allowance",
@@ -1114,7 +1117,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
             }
         }
 
-        dialog.show()
+        editor.show(dialog, existing?.id ?: 0) { allowanceDate }
     }
 
     // =====================================================
@@ -1130,6 +1133,8 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
                 viewLifecycleOwner.lifecycleScope.launch {
                     try {
                         allowanceDao.deleteAllowance(allowance)
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         Toast.makeText(
                             requireContext(),
@@ -1198,7 +1203,7 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
             cornerRadius = dp(radius).toFloat()
             setStroke(
                 dp(1),
-                Color.parseColor(stroke)
+                stroke.toColorInt()
             )
         }
     }
@@ -1216,15 +1221,6 @@ class AllowanceFragment : Fragment(R.layout.fragment_allowance) {
             val parsed = LocalDate.parse(date)
             !parsed.isBefore(start) &&
                     !parsed.isAfter(end)
-        }.getOrDefault(false)
-    }
-
-    private fun onOrBefore(
-        date: String,
-        end: LocalDate
-    ): Boolean {
-        return runCatching {
-            !LocalDate.parse(date).isAfter(end)
         }.getOrDefault(false)
     }
 

@@ -27,6 +27,7 @@ import com.clarxxinn.gastoskwela.utils.MoneyUtils
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -35,6 +36,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
+
+    private val editor = RecordEditor()
 
     private val database by lazy {
         GastoskwelaDatabase.getDatabase(requireContext())
@@ -62,6 +65,7 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
         savedInstanceState: Bundle?
     ) {
         super.onViewCreated(view, savedInstanceState)
+        editor.attach(viewLifecycleOwner, savedInstanceState)
 
         view.findViewById<View>(
             R.id.btnAddExpense
@@ -116,9 +120,17 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
                 expenseDao.getAllExpenses().collect { expenses ->
                     allExpenses = expenses
                     renderExpenses(view)
+                    editor.restore { id ->
+                        expenses.find { it.id == id }?.let { showExpenseDialog(it) }
+                    }
                 }
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        editor.save(outState)
+        super.onSaveInstanceState(outState)
     }
 
     private fun setupCategoryFilters(view: View) {
@@ -262,6 +274,7 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
                                             searchQuery,
                                             ignoreCase = true
                                         ) ||
+                                        expense.paymentMethod.contains(searchQuery, ignoreCase = true) ||
                                         expense.date.contains(
                                             searchQuery,
                                             ignoreCase = true
@@ -273,20 +286,17 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
                     .thenByDescending { it.id }
             )
 
-        @Suppress("SetTextI18n")
-        countText.text = if (filtered.size == 1) {
-            "1 record"
-        } else {
-            "${filtered.size} records"
-        }
+        countText.text = resources.getQuantityString(
+            R.plurals.record_count, filtered.size, filtered.size
+        )
 
         emptyText.visibility =
             if (filtered.isEmpty()) View.VISIBLE else View.GONE
 
         emptyText.text = if (allExpenses.isEmpty()) {
-            "No expenses yet. Tap + to add your first expense."
+            getString(R.string.expense_prompt)
         } else {
-            "No expenses match your search or filter."
+            getString(R.string.no_expense_matches)
         }
 
         val monthFormatter = DateTimeFormatter.ofPattern(
@@ -354,10 +364,15 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
                 expense.date
             }
 
-            @Suppress("SetTextI18n")
             itemView.findViewById<TextView>(
                 R.id.tvExpenseAmount
-            ).text = "-${MoneyUtils.format(expense.amountCentavos)}"
+            ).text = getString(R.string.negative_money, MoneyUtils.format(expense.amountCentavos))
+
+            itemView.findViewById<TextView>(R.id.tvExpenseNotes).apply {
+                text = listOf(expense.paymentMethod.takeUnless { it == "Unspecified" }, expense.notes)
+                    .filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
+                visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+            }
 
             // Tap to edit, long-press to delete.
             itemView.findViewById<View>(
@@ -382,7 +397,7 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
         return (value * resources.displayMetrics.density).toInt()
     }
 
-    private fun showExpenseDialog(existing: Expense? = null) {
+    private fun showExpenseDialog(existing: Expense) {
 
         val dialogView = LayoutInflater.from(requireContext())
             .inflate(R.layout.dialog_expense, null)
@@ -431,28 +446,18 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
             categoryInput.showDropDown()
         }
 
-        var selectedDate = existing?.date
-            ?: LocalDate.now().toString()
+        var selectedDate = editor.restoredDate ?: existing.date
 
         dateButton.text = selectedDate
 
-        existing?.let { expense ->
-
-            amountInput.setText(
-                BigDecimal.valueOf(
-                    expense.amountCentavos,
-                    2
-                ).toPlainString()
-            )
-
-            categoryInput.setText(expense.category, false)
-            descriptionInput.setText(expense.description)
-            notesInput.setText(expense.notes)
-        }
+        amountInput.setText(BigDecimal.valueOf(existing.amountCentavos, 2).toPlainString())
+        categoryInput.setText(existing.category, false)
+        descriptionInput.setText(existing.description)
+        notesInput.setText(existing.notes)
 
         dateButton.setOnClickListener {
 
-            val date = LocalDate.parse(selectedDate)
+            val date = runCatching { LocalDate.parse(selectedDate) }.getOrDefault(LocalDate.now())
 
             DatePickerDialog(
                 requireContext(),
@@ -473,19 +478,10 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
         }
 
         val dialog = AlertDialog.Builder(requireContext())
-            .setTitle(
-                if (existing == null) {
-                    "Add Expense"
-                } else {
-                    "Edit Expense"
-                }
-            )
+            .setTitle("Edit Expense")
             .setView(dialogView)
             .setNegativeButton("Cancel", null)
-            .setPositiveButton(
-                if (existing == null) "Save Expense" else "Update",
-                null
-            )
+            .setPositiveButton("Update", null)
             .create()
 
         dialog.setOnShowListener {
@@ -523,14 +519,7 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
                     valid = false
                 }
 
-                val legacyCategory =
-                    existing != null &&
-                            category == existing.category
-
-                if (
-                    category !in categories &&
-                    !legacyCategory
-                ) {
+                if (category !in categories && category != existing.category) {
                     categoryLayout.error =
                         "Select a valid category"
 
@@ -549,8 +538,7 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
 
                 if (!valid) return@setOnClickListener
 
-                val expense = Expense(
-                    id = existing?.id ?: 0,
+                val expense = existing.copy(
                     amountCentavos = centavos!!,
                     category = category,
                     description = description,
@@ -558,18 +546,16 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
                     notes = notes
                 )
 
+                val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                save.isEnabled = false
                 viewLifecycleOwner.lifecycleScope.launch {
-
                     try {
-                        if (existing == null) {
-                            expenseDao.insertExpense(expense)
-                        } else {
-                            expenseDao.updateExpense(expense)
-                        }
-
+                        expenseDao.updateExpense(expense)
                         dialog.dismiss()
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (_: Exception) {
-
+                        save.isEnabled = true
                         Toast.makeText(
                             requireContext(),
                             "Unable to save expense.",
@@ -580,7 +566,7 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
             }
         }
 
-        dialog.show()
+        editor.show(dialog, existing.id) { selectedDate }
     }
 
     private fun confirmDelete(expense: Expense) {
@@ -597,6 +583,8 @@ class ExpensesFragment : Fragment(R.layout.fragment_expenses) {
 
                     try {
                         expenseDao.deleteExpense(expense)
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (_: Exception) {
 
                         Toast.makeText(

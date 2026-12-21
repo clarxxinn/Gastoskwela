@@ -6,6 +6,7 @@ import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.clarxxinn.gastoskwela.data.Expense
 import com.clarxxinn.gastoskwela.data.GastoskwelaDatabase
@@ -34,7 +35,7 @@ class AddExpenseActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_add_expense)
+        setScreen(R.layout.activity_add_expense)
 
         selectedDate = savedInstanceState
             ?.getString("selectedDate")
@@ -95,7 +96,7 @@ class AddExpenseActivity : AppCompatActivity() {
             )
         )
 
-        category.setText("Pagkain", false)
+        category.setText(displayCategory(categories.first()), false)
         category.setOnClickListener {
             category.showDropDown()
         }
@@ -115,7 +116,7 @@ class AddExpenseActivity : AppCompatActivity() {
             }
         }
 
-        category.setOnItemClickListener { _, _, _, _ ->
+        category.doAfterTextChanged {
             updateDescriptionRequirement()
         }
 
@@ -129,7 +130,7 @@ class AddExpenseActivity : AppCompatActivity() {
             )
         )
 
-        paymentMethod.setText("Cash", false)
+        paymentMethod.setText(paymentMethods.first(), false)
         paymentMethod.setOnClickListener {
             paymentMethod.showDropDown()
         }
@@ -204,6 +205,7 @@ class AddExpenseActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            paymentMethod.error = null
             val method = paymentMethod.text
                 ?.toString()?.trim().orEmpty()
 
@@ -227,7 +229,7 @@ class AddExpenseActivity : AppCompatActivity() {
                         category = selectedCategory,
                         description = descriptionText,
                         date = selectedDate.toString(),
-                        notes = ""
+                        paymentMethod = method.ifBlank { "Unspecified" }
                     )
 
                     GastoskwelaDatabase.getDatabase(

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Gastoskwela"
+    <!-- Keep the light theme even when the device uses dark mode. -->
+    <style name="Base.Theme.Gastoskwela"
         parent="Theme.MaterialComponents.Light.NoActionBar">
 
         <item name="colorPrimary">@color/purple_primary</item>
@@ -15,8 +16,6 @@
         <item name="android:windowLightStatusBar">false</item>
 
         <item name="android:statusBarColor">@color/purple_primary</item>
-        <item name="android:navigationBarColor">@color/white</item>
-        <item name="android:windowLightNavigationBar">true</item>
 
         <item name="android:windowBackground">@color/background</item>
 
@@ -24,6 +23,18 @@
             @style/Widget.MaterialComponents.Button
         </item>
 
+    </style>
+
+    <style name="Theme.Gastoskwela" parent="Base.Theme.Gastoskwela" />
+
+    <style name="Theme.Gastoskwela.Setup" parent="Theme.Gastoskwela">
+        <item name="android:windowBackground">@color/white</item>
+    </style>
+
+    <style name="Theme.Gastoskwela.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/purple_primary</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_gastoskwela_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.Gastoskwela</item>
     </style>
 
 </resources>

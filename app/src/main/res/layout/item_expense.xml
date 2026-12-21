@@ -32,7 +32,7 @@
             android:layout_height="40dp"
             android:src="@drawable/ic_expense_misc"
             android:scaleType="fitCenter"
-            android:contentDescription="Expense category icon" />
+            android:contentDescription="@string/category_icon" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -45,7 +45,6 @@
                 android:id="@+id/tvExpenseCategory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Pagkain"
                 android:textColor="#1F2937"
                 android:textSize="12sp"
                 android:fontFamily="@font/poppins_semibold"
@@ -57,25 +56,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Oct 9, 2026"
                 android:textColor="#929AB2"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:fontFamily="@font/poppins_regular" />
-
-            <TextView
-                android:id="@+id/tvExpenseDescription"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:visibility="gone"
-                android:textSize="10sp"
-                android:textColor="#929AB2" />
 
             <TextView
                 android:id="@+id/tvExpenseNotes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:visibility="gone"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textColor="#929AB2" />
 
         </LinearLayout>
@@ -85,7 +75,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
-            android:text="-₱45.00"
             android:textColor="#EF4444"
             android:textSize="12sp"
             android:fontFamily="@font/poppins_bold" />

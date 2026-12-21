@@ -2,6 +2,7 @@ package com.clarxxinn.gastoskwela.utils
 
 import com.clarxxinn.gastoskwela.data.Allowance
 import com.clarxxinn.gastoskwela.data.Expense
+import java.time.LocalDate
 
 data class FinanceSummary(
     val totalAllowanceCentavos: Long,
@@ -11,6 +12,18 @@ data class FinanceSummary(
 )
 
 object FinanceCalculator {
+
+    fun isPosted(date: String, through: LocalDate): Boolean =
+        runCatching { !LocalDate.parse(date).isAfter(through) }.getOrDefault(false)
+
+    fun calculateThrough(
+        allowances: List<Allowance>,
+        expenses: List<Expense>,
+        through: LocalDate
+    ): FinanceSummary = calculate(
+        allowances.filter { isPosted(it.date, through) },
+        expenses.filter { isPosted(it.date, through) }
+    )
 
     fun calculate(
         allowances: List<Allowance>,
