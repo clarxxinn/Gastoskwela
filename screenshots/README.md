@@ -1,8 +1,8 @@
-<img src="../documentation/baon-club-logo.png" width="80" alt="Gray-and-white Baon Club kitten wearing a graduation cap">
+<img src="../documentation/gastoskwela-logo.png" width="80" alt="Gastoskwela kitten wearing a graduation cap">
 
-# Baon Club screenshots · 1.3.2
+# Gastoskwela screenshots · 1.3.2
 
-[Back to Gastoskwela](../README.md) · [View the full-size logo](../documentation/baon-club-logo.png) · [Download the 1.3.2 debug APK](../apk/Gastoskwela-v1.3.2-debug.apk?raw=true)
+[Back to Gastoskwela](../README.md) · [View the full-size logo](../documentation/gastoskwela-logo.png) · [Download the 1.3.2 debug APK](../apk/Gastoskwela-v1.3.2-debug.apk?raw=true)
 
 Select a screen to see it at full size. These Android renders show sample records. The same ₱2,000 in allowances and ₱760 in spending leave ₱1,240 on Home, Allowance, and History.
 
@@ -42,12 +42,14 @@ Select a screen to see it at full size. These Android renders show sample record
 
 ## Regenerate the screenshots
 
-[BaonClubTest](../app/src/test/java/com/clarxxinn/gastoskwela/BaonClubTest.kt) uses Robolectric’s native graphics mode on API 35. It draws the launch artwork on the splash background and captures the Android views without system bars. The main screens measure 380 × 818 pixels. The compact views measure 320 × 640 pixels.
+[GastoskwelaScreensTest](../app/src/test/java/com/clarxxinn/gastoskwela/GastoskwelaScreensTest.kt) uses Robolectric’s native graphics mode on API 35. It draws the launch artwork on the splash background and captures the Android views without system bars. The main screens measure 380 × 818 pixels. The compact views measure 320 × 640 pixels.
 
 Run this command from the repository root to refresh the renders locally.
 
 ```sh
-sh gradlew :app:testDebugUnitTest --tests '*BaonClubTest' --rerun-tasks
+sh gradlew :app:testDebugUnitTest --tests '*GastoskwelaScreensTest' --rerun-tasks
 ```
 
-The test writes `01.png` through `15.png`, `compact.png`, and `school.png` to `app/build/baon-club/`. The last two correspond to gallery images 16 and 17. Dates follow the test device’s calendar.
+The test writes `01.png` through `15.png`, `compact.png`, and `school.png` to `app/build/gastoskwela/`. The last two correspond to gallery images 16 and 17. Dates follow the test device’s calendar.
+
+The same command renders `gastoskwela-logo.png` from the app’s [header icon](../app/src/main/res/drawable/ic_brand.xml). Copy it from `app/build/gastoskwela/` to `documentation/` to refresh the logo in both READMEs. The 512 × 512 PNG has transparent corners and no outer margin.

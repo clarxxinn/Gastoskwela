@@ -32,7 +32,7 @@ import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w380dp-h818dp-mdpi")
-class BaonClubTest {
+class GastoskwelaScreensTest {
     private val context get() = RuntimeEnvironment.getApplication()
     private val db get() = GastoskwelaDatabase.getDatabase(context)
     private val main get() = shadowOf(Looper.getMainLooper())
@@ -47,7 +47,7 @@ class BaonClubTest {
     }
 
     private fun Bitmap.save(name: String) {
-        File("build/baon-club/$name.png").apply {
+        File("build/gastoskwela/$name.png").apply {
             parentFile?.mkdirs()
             outputStream().use { compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
@@ -78,6 +78,23 @@ class BaonClubTest {
         capture(dialog.findViewById(android.R.id.content), name)
         dialog.dismiss()
         main.idle()
+    }
+
+    @Test
+    fun logoFillsCanvasWithTransparentCorners() {
+        val size = 512
+        val logo = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        requireNotNull(context.getDrawable(R.drawable.ic_brand)).apply {
+            setBounds(0, 0, size, size)
+            draw(Canvas(logo))
+        }
+        for (edge in listOf(0, size - 1)) {
+            assertEquals(0, logo.getPixel(edge, 0))
+            assertEquals(0, logo.getPixel(edge, size - 1))
+            assertEquals(context.getColor(R.color.sun), logo.getPixel(edge, size / 2))
+            assertEquals(context.getColor(R.color.sun), logo.getPixel(size * 3 / 4, edge))
+        }
+        logo.save("gastoskwela-logo")
     }
 
     @Test
