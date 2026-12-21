@@ -53,9 +53,9 @@ class PosterView(context: Context, attrs: AttributeSet) : View(context, attrs) {
         }
         canvas.withSave {
             if (page == 1) canvas.scale(-1f, 1f, w / 2, h / 2)
-            val size = min(w * .8f, h * .60f).toInt()
-            val x = (width - size) / 2
-            val y = (h * .84f).toInt()
+            val size = min(w * .92f, h * .76f).toInt()
+            val x = (w.toInt() - size) / 2
+            val y = h.toInt() - dp(2)
             face.setBounds(x, y - size, x + size, y)
             face.draw(canvas)
         }

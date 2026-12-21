@@ -1,4 +1,7 @@
-<!-- Center the mark in the 192dp safe area of Android's 288dp splash canvas. -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:inset="16.666667%"
-    android:drawable="@drawable/ic_baon_wordmark" />
+<!-- Center the portrait and wordmark inside Android's 192dp splash safe area. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="126dp" android:height="126dp" android:gravity="top|center_horizontal"
+        android:top="60dp" android:drawable="@drawable/ic_brand" />
+    <item android:width="192dp" android:height="192dp" android:gravity="center"
+        android:drawable="@drawable/ic_baon_wordmark" />
+</layer-list>

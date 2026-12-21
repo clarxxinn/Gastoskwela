@@ -53,7 +53,7 @@ class BaonClubTest {
         }
     }
 
-    private fun capture(content: ViewGroup, name: String) {
+    private fun capture(content: ViewGroup, name: String): Bitmap {
         main.idleFor(Duration.ofMillis(500))
         val root = content.getChildAt(0)
         root.setPadding(0, 0, 0, 0)
@@ -67,6 +67,7 @@ class BaonClubTest {
         root.draw(Canvas(bitmap))
         bitmap.save(name)
         assertTrue(name, root.width == width && root.height == height)
+        return bitmap
     }
 
     private fun Activity.screen(name: String) = capture(findViewById(android.R.id.content), name)
@@ -88,21 +89,25 @@ class BaonClubTest {
         icon.draw(Canvas(surface))
         assertEquals(yellow, surface.getPixel(96, 8))
         assertEquals(yellow, surface.getPixel(8, 96))
-        assertEquals(0xffffe66a.toInt(), surface.getPixel(96, 96))
-        for (layer in listOf(icon.foreground, requireNotNull(icon.monochrome))) {
-            val bitmap = Bitmap.createBitmap(432, 432, Bitmap.Config.ARGB_8888)
-            layer.setBounds(0, 0, 432, 432)
-            layer.draw(Canvas(bitmap))
-            var pixels = 0
-            for (x in 0 until 432) for (y in 0 until 432) {
-                if (bitmap.getPixel(x, y) ushr 24 == 0) continue
-                pixels++
-                val dx = x - 215.5
-                val dy = y - 215.5
-                assertTrue("Launcher artwork outside 66dp safe area at ($x, $y)", dx * dx + dy * dy <= 132 * 132)
-            }
-            assertTrue(pixels > 1000)
+        // The eyes and nose must remain visible inside the adaptive icon mask.
+        val navy = 0xff071d39.toInt()
+        assertEquals(navy, surface.getPixel(65, 116))
+        assertEquals(navy, surface.getPixel(118, 131))
+        assertEquals(navy, surface.getPixel(87, 131))
+
+        val themed = requireNotNull(icon.monochrome)
+        val bitmap = Bitmap.createBitmap(432, 432, Bitmap.Config.ARGB_8888)
+        themed.setBounds(0, 0, 432, 432)
+        themed.draw(Canvas(bitmap))
+        var pixels = 0
+        for (x in 0 until 432) for (y in 0 until 432) {
+            if (bitmap.getPixel(x, y) ushr 24 == 0) continue
+            pixels++
+            val dx = x - 215.5
+            val dy = y - 215.5
+            assertTrue("Themed icon outside safe area at ($x, $y)", dx * dx + dy * dy <= 132 * 132)
         }
+        assertTrue(pixels > 1000)
     }
 
     @Test
@@ -128,7 +133,16 @@ class BaonClubTest {
         Robolectric.buildActivity(OnboardingActivity::class.java).setup().use {
             val activity = it.get()
             repeat(3) { index ->
-                activity.screen("0${index + 2}")
+                val screen = activity.screen("0${index + 2}")
+                val poster = activity.findViewById<View>(R.id.imgOnboarding)
+                // Check the cap in the poster, excluding the separate logo in the header.
+                val area = android.graphics.Rect()
+                poster.getDrawingRect(area)
+                activity.findViewById<ViewGroup>(android.R.id.content).offsetDescendantRectToMyCoords(poster, area)
+                val hasCap = (area.top until area.bottom step 4).any { y ->
+                    (area.left until area.right step 4).any { x -> screen.getPixel(x, y) == 0xff684ce6.toInt() }
+                }
+                assertTrue("Missing kitten on onboarding page ${index + 1}", hasCap)
                 activity.findViewById<View>(R.id.btnOnboardingNext).performClick()
             }
             assertEquals(AllowanceSetupActivity::class.java.name, shadowOf(activity).nextStartedActivity.component?.className)

@@ -1,4 +1,5 @@
-<!-- Keep the mascot and both stars inside the adaptive icon's 66dp safe circle. -->
+<!-- The portrait extends to the bottom edge of the launcher's 72dp viewport. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/ic_buddy"
-    android:inset="22%" />
+    android:insetLeft="19%" android:insetRight="19%"
+    android:insetTop="22%" android:insetBottom="16%" />

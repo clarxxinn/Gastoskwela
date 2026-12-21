@@ -1,0 +1,43 @@
+<!-- Shared portrait, traced in the supplied artwork's coordinates without the white margin. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="176dp" android:height="176dp"
+    android:viewportWidth="1226" android:viewportHeight="1226">
+    <group android:translateX="-14" android:translateY="-15">
+        <!-- Chest and head -->
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M210,1250 Q244,1118 326,1012 L776,1088 Q828,1148 845,1250Z" />
+        <path android:fillColor="#8A95AB"
+            android:pathData="M210,1250 Q244,1118 326,1012 L421,1040 Q344,1120 326,1250Z" />
+        <path android:strokeColor="#071D39" android:strokeWidth="42"
+            android:pathData="M212,1250 Q242,1125 331,1017 M787,1113 Q830,1180 846,1250" />
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M425,1047 C190,978 58,765 217,542 Q310,278 653,364 Q1075,470 1038,840 C1021,1030 822,1144 652,1102 Q532,1099 425,1047Z" />
+        <path android:fillColor="#8A95AB"
+            android:pathData="M142,709 Q152,613 217,542 C191,405 256,180 347,179 Q425,181 534,344 L652,361 L886,465 Q995,413 1115,444 C1226,468 1124,716 1039,819 Q1035,912 1008,957 C869,906 910,781 807,737 C746,713 755,777 675,464 C565,545 512,704 379,607 C315,631 306,710 142,709Z" />
+        <!-- Ears and tabby markings -->
+        <path android:fillColor="#A9CBF5"
+            android:pathData="M320,201 Q389,221 427,383 Q324,411 218,534 Q194,335 320,201Z M1148,469 Q1041,482 949,560 Q1016,650 1040,810 Q1172,650 1148,469Z" />
+        <path android:fillColor="#475A77"
+            android:pathData="M543,365 Q469,507 503,521 Q524,534 592,414Z M774,478 Q750,625 797,586 L867,491Z" />
+        <path android:strokeColor="#071D39" android:strokeWidth="35" android:strokeLineJoin="round"
+            android:pathData="M218,544 C185,409 263,183 345,180 Q411,172 532,342 M886,465 Q1005,412 1115,445 C1224,473 1124,710 1039,819" />
+        <path android:fillColor="#071D39"
+            android:pathData="M159,711 Q177,592 235,528 Q326,422 433,394 Q446,393 441,373 Q421,280 354,228 Q399,289 414,378 Q320,413 224,512 Q141,611 129,708Z
+                M1138,475 Q1028,477 939,553 Q932,560 939,568 Q987,621 1017,707 Q1008,628 965,563 Q1063,482 1138,475Z
+                M1015,721 Q1058,952 862,1058 Q791,1111 660,1092 Q632,1086 643,1104 C752,1172 1053,1093 1057,828 Q1047,731 1015,721Z
+                M129,695 C111,870 282,1050 425,1058 Q453,1055 427,1040 C266,987 150,847 161,695Z" />
+        <path android:strokeColor="#071D39" android:strokeWidth="21" android:strokeLineCap="round"
+            android:pathData="M471,375 Q492,363 526,363 M874,481 L903,507" />
+        <!-- Graduation cap -->
+        <path android:fillColor="#9282FA" android:strokeColor="#071D39" android:strokeWidth="34" android:strokeLineJoin="round"
+            android:pathData="M578,216 L520,357 Q663,509 872,487 L925,344Z" />
+        <path android:fillColor="#684CE6" android:strokeColor="#071D39" android:strokeWidth="34" android:strokeLineJoin="round"
+            android:pathData="M501,105 Q457,108 498,146 L687,314 Q700,327 722,329 L1006,374 Q1054,378 1016,334 L827,151 Q814,140 789,138Z" />
+        <!-- Whiskers and muzzle -->
+        <path android:strokeColor="#071D39" android:strokeWidth="24" android:strokeLineCap="round"
+            android:pathData="M97,713 Q165,708 230,748 M94,796 Q157,778 225,797 M887,928 Q971,928 1042,983 M873,982 Q940,988 991,1048
+                M477,836 C487,888 548,882 564,838 C559,897 621,916 644,876" />
+        <path android:fillColor="#071D39"
+            android:pathData="M552,785 Q627,788 611,815 Q572,854 553,832 Q517,786 552,785Z" />
+    </group>
+</vector>

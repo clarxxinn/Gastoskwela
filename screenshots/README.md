@@ -1,8 +1,8 @@
-<img src="../documentation/baon-club-logo.png" width="80" alt="Baon Club coin mascot wearing a graduation cap">
+<img src="../documentation/baon-club-logo.png" width="80" alt="Gray-and-white Baon Club kitten wearing a graduation cap">
 
-# Baon Club screenshots · 1.3.1
+# Baon Club screenshots · 1.3.2
 
-[Back to Gastoskwela](../README.md) · [View the full-size logo](../documentation/baon-club-logo.png) · [Download the 1.3.1 debug APK](../apk/Gastoskwela-v1.3.1-debug.apk?raw=true)
+[Back to Gastoskwela](../README.md) · [View the full-size logo](../documentation/baon-club-logo.png) · [Download the 1.3.2 debug APK](../apk/Gastoskwela-v1.3.2-debug.apk?raw=true)
 
 Select a screen to see it at full size. These Android renders show sample records. The same ₱2,000 in allowances and ₱760 in spending leave ₱1,240 on Home, Allowance, and History.
 
@@ -10,7 +10,7 @@ Select a screen to see it at full size. These Android renders show sample record
 
 | Splash | Track expenses | Check balance |
 | :---: | :---: | :---: |
-| [![Yellow Baon Club logo with rounded corners above the Gastoskwela name on a purple background](01-splash.png)](01-splash.png) | [![Onboarding for recording food, fares, and school supplies](02-track-expenses.png)](02-track-expenses.png) | [![Onboarding for checking the available balance](03-check-balance.png)](03-check-balance.png) |
+| [![Kitten in a graduation cap above the Gastoskwela name on a purple background](01-splash.png)](01-splash.png) | [![Onboarding for recording food, fares, and school supplies](02-track-expenses.png)](02-track-expenses.png) | [![Onboarding for checking the available balance](03-check-balance.png)](03-check-balance.png) |
 
 | Spending insights | Set up baon | Custom allowance |
 | :---: | :---: | :---: |
