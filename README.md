@@ -16,10 +16,10 @@ Gastoskwela is an offline Android budget tracker for students. Record your baon 
 
 The debug APK includes changes made after the 1.2.0 tag. It uses a different signing key from the release APK, so Android will block an in-place update over the release. Use a separate device or emulator for testing. Uninstalling Gastoskwela can erase your local records.
 
-The APK was built from [`03c2da7`](https://github.com/clarxxinn/Gastoskwela/commit/03c2da72623febe07efa4773c675ca5a156e3d3e). Its SHA-256 checksum is
+The APK was built from [`44d2b33`](https://github.com/clarxxinn/Gastoskwela/commit/44d2b338add9947dde3a735302a4b5a3ba76f5bc). Its SHA-256 checksum is
 
 ```text
-5acd451c564bbfcdceb7a58ca7ab85adc231b54ed46f40057230c94525c4c993
+3c2c2c97525496f0ae1ce435dd2498549b950a4d59b7e68d99a3155789003356
 ```
 
 ## Using Gastoskwela
@@ -33,6 +33,7 @@ The APK was built from [`03c2da7`](https://github.com/clarxxinn/Gastoskwela/comm
 
 ## Changes on main
 
+- The splash screen now uses a padded logo so Android’s icon mask keeps the graduation cap, wallet, and coin fully visible.
 - Home and Allowance use the same balance calculation. Future-dated entries count only when their date arrives.
 - Saving an expense records its payment method, and editing the expense preserves it. The expense list shows payment details. Descriptions remain editable and searchable.
 - The spending calculator has been removed from Home.
@@ -57,7 +58,7 @@ On Windows PowerShell, run the following inside the cloned repository.
 
 The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. To run the instrumented tests, start an Android emulator or connect a test device and run `sh gradlew :app:connectedDebugAndroidTest` or `.\gradlew.bat :app:connectedDebugAndroidTest`.
 
-The test suite includes seven JVM tests and seven instrumented tests. It covers balance calculations, peso input, launch routing, expense editing, draft restoration, navigation, and layout measurements for compact, landscape, and tablet-sized windows.
+The suite includes seven JVM tests and eight instrumented tests. One test renders the launch icon and checks that every visible pixel fits inside the splash screen’s circular safe area. The others cover balance calculations, peso input, launch routing, expense editing, draft restoration, navigation, and layouts for compact, landscape, and tablet-sized windows.
 
 ## Screenshots
 
