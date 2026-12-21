@@ -1,122 +1,84 @@
-# 🎓 Gastoskwela
+# 🎓 Gastoskwela 1.2.0
 
-**Gastoskwela** is a native Android application designed to help students manage their daily allowance, track expenses, and monitor their spending habits in one place. Built with **Kotlin and XML layouts**, it provides a simple way to manage personal finances and develop better budgeting habits.
+*Track your gastos, manage your allowance.*
 
-## 📖 About the Project
+Gastoskwela is an offline Android budget tracker for students. Record your baon and daily expenses in Philippine pesos (₱), check how much you have left, and compare spending across days, weeks, months, or years. Room stores your records on the device.
 
-Gastoskwela is a student-focused financial tracker developed as a **Mobile Application Development** project. It works offline and stores financial records locally using a **Room database**.
+**Android 8.0+ (API 26) · Version 1.2.0 · Version code 3**
 
-The app includes four main sections:
+[Download the 1.2.0 debug APK](https://github.com/clarxxinn/Gastoskwela/raw/refs/heads/main/apk/Gastoskwela-v1.2.0-debug.apk) · [Tagged 1.2.0 release](https://github.com/clarxxinn/Gastoskwela/releases/tag/v1.2.0)
 
-- 🏠 **Home** — View remaining allowance, spending summaries, budget progress, and recent expenses.
-- 💸 **Expenses** — Add, edit, delete, search, and filter daily expenses by category.
-- 💰 **Allowance** — Record and manage allowance entries and view the total allowance.
-- 📊 **Reports** — Review financial summaries and charts to understand spending habits.
+## Install the current build
 
-## ✨ Key Features
+1. Download the [debug APK](apk/Gastoskwela-v1.2.0-debug.apk) from `main` on an Android device.
+2. Open the downloaded file. If prompted, allow installation from the app you used to open it.
+3. Launch Gastoskwela and choose an allowance preset or enter a custom amount and source.
 
-- **Allowance tracking** — Record and manage allowance entries.
-- **Expense management** — Add, edit, delete, search, and categorize personal expenses.
-- **Financial dashboard** — View total allowance, total expenses, remaining balance, and budget progress.
-- **Spending reports** — Visualize financial summaries and expense trends through charts.
-- **Philippine peso formatting** — Display amounts in Philippine pesos (₱).
-- **Local data storage** — Use core features offline with Room database.
-- **Student-friendly interface** — Simple navigation with custom icons and XML layouts.
+The debug APK includes changes made after the 1.2.0 tag. It uses a different signing key from the release APK, so Android will block an in-place update over the release. Use a separate device or emulator for testing. Uninstalling Gastoskwela can erase your local records.
 
-## 🛠️ Built With
-
-| Technology | Purpose |
-|---|---|
-| Kotlin | Application logic |
-| XML | Android user interface |
-| Android Studio | Development environment |
-| Room Database | Local data persistence |
-| Coroutines & Flow | Reactive database updates |
-| Material Components | UI components |
-
-## 📸 App Screenshots
-
-Screenshots of **Gastoskwela v1.1.0**, including onboarding, allowance management, expense tracking, and financial reports.
-
-### Final UI Overview
-
-The following overview presents 10 application screens in a single visual collage.
-
-![Gastoskwela Mobile App UI Screenshots](screenshots/Gastoskwela%20Mobile%20App%20UI%20Screenshots.png)
-
-### Individual App Screenshots
-
-#### Splash Screen & Onboarding
-
-| Splash Screen | Expense Tracking |
-|:---:|:---:|
-| <img src="screenshots/splash-screen.jpg" width="280" alt="Splash screen"> | <img src="screenshots/onboarding-expense-tracking.jpg" width="280" alt="Expense tracking onboarding"> |
-
-| Spending Reports | Financial Goals |
-|:---:|:---:|
-| <img src="screenshots/onboarding-spending-reports.jpg" width="280" alt="Spending reports onboarding"> | <img src="screenshots/onboarding-financial-goals.jpg" width="280" alt="Financial goals onboarding"> |
-
-#### Allowance Setup & Home Dashboard
-
-| Allowance Setup | Home Dashboard |
-|:---:|:---:|
-| <img src="screenshots/allowance-setup.jpg" width="280" alt="Allowance setup"> | <img src="screenshots/home-dashboard.png" width="280" alt="Home dashboard"> |
-
-#### Expense & Allowance Management
-
-| Expenses | Allowance Overview |
-|:---:|:---:|
-| <img src="screenshots/expenses-list.jpg" width="280" alt="Expenses list"> | <img src="screenshots/allowance-overview.jpg" width="280" alt="Allowance overview"> |
-
-#### Financial History & Reports
-
-| Allowance History | Financial Reports |
-|:---:|:---:|
-| <img src="screenshots/allowance-history.jpg" width="280" alt="Allowance history"> | <img src="screenshots/financial-reports.jpg" width="280" alt="Financial reports"> |
-
-## 📱 Installation
-
-1. Download the APK from the [latest GitHub release](https://github.com/clarxxinn/Gastoskwela/releases/latest).
-2. Transfer the APK to an Android device if necessary.
-3. Open the APK and allow installation from that source if prompted.
-4. Install and launch **Gastoskwela**.
-
-### Build from Source
-
-Clone the repository and check out the final release:
-
-```bash
-git clone https://github.com/clarxxinn/Gastoskwela.git
-cd Gastoskwela
-git checkout v1.1.0
-```
-
-Open the project in Android Studio, or build a debug APK:
-
-```bash
-./gradlew :app:assembleDebug
-```
-
-On Windows PowerShell:
-
-```powershell
-.\gradlew.bat :app:assembleDebug
-```
-
-The generated APK is located at `app/build/outputs/apk/debug/app-debug.apk`.
-
-## 📂 Project Structure
+The APK was built from [`03c2da7`](https://github.com/clarxxinn/Gastoskwela/commit/03c2da72623febe07efa4773c675ca5a156e3d3e). Its SHA-256 checksum is
 
 ```text
-Gastoskwela/
-├── app/                 # Android application source code
-├── documentation/       # Project documentation
-├── screenshots/         # Application screenshots
-├── gradle/              # Gradle wrapper files
-├── README.md
-├── build.gradle.kts
-└── settings.gradle.kts
+5acd451c564bbfcdceb7a58ca7ab85adc231b54ed46f40057230c94525c4c993
 ```
+
+## Using Gastoskwela
+
+| Screen | What you can do |
+| --- | --- |
+| Home | Check your remaining balance, today’s spending, budget progress, and recent purchases. Open the add forms from Quick Actions. |
+| Expenses | Search by description, payment method, notes, category, or date. Filter by category, tap a record to edit it, or long-press to delete it. |
+| Allowance | Record money received and review opening balances, income, expenses, and remaining funds in History. |
+| Reports | Select a date and period to compare spending with the previous period, see category shares, and explore trends. |
+
+## Changes on main
+
+- Home and Allowance use the same balance calculation. Future-dated entries count only when their date arrives.
+- Saving an expense records its payment method, and editing the expense preserves it. The expense list shows payment details. Descriptions remain editable and searchable.
+- The spending calculator has been removed from Home.
+- Cards and filters stack on narrow screens. Layouts support landscape, larger text, and scrolling around the keyboard. Expense and allowance drafts survive activity recreation.
+- Android’s system splash screen opens onboarding, allowance setup, or Home based on your setup progress.
+
+## Build and test
+
+The app uses Kotlin, XML layouts, Material Components, Room, and coroutines with Flow. Install Android SDK Platform 37 and use JDK 25 for the Gradle daemon. Open the project in Android Studio or run the wrapper from the repository root.
+
+```sh
+git clone https://github.com/clarxxinn/Gastoskwela.git
+cd Gastoskwela
+sh gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+```
+
+On Windows PowerShell, run the following inside the cloned repository.
+
+```powershell
+.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+```
+
+The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. To run the instrumented tests, start an Android emulator or connect a test device and run `sh gradlew :app:connectedDebugAndroidTest` or `.\gradlew.bat :app:connectedDebugAndroidTest`.
+
+The test suite includes seven JVM tests and seven instrumented tests. It covers balance calculations, peso input, launch routing, expense editing, draft restoration, navigation, and layout measurements for compact, landscape, and tablet-sized windows.
+
+## Screenshots
+
+The [screenshot gallery](screenshots/) shows an earlier build. The launch screen and some layouts have since changed.
+
+<details>
+<summary>View the original ten-screen overview</summary>
+
+![Onboarding, allowance setup, dashboard, expenses, allowance history, and reports](screenshots/Gastoskwela%20Mobile%20App%20UI%20Screenshots.png)
+
+</details>
+
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| [app/src/main](app/src/main/) | Kotlin source, Android manifest, layouts, icons, and strings |
+| [app/src/test](app/src/test/) | Local JVM tests |
+| [app/src/androidTest](app/src/androidTest/) | Device and emulator tests |
+| [gradle](gradle/) | Gradle wrapper configuration and dependency versions |
+| [documentation](documentation/) | Mobile Application Development project documentation |
 
 ## 👨‍💻 Project Team Members
 
@@ -136,18 +98,3 @@ The following team members have recorded contributions in the repository's Git h
 
 - [Rainier James Rodiel (@clarxxinn)](https://github.com/clarxxinn)
 - [Raeven Perez (@raemprz)](https://github.com/raemprz)
-
-## 🏷️ Version Information
-
-- **Version:** 1.1.0
-- **Platform:** Android
-- **Project Complexity:** Intermediate
-- **Release:** [Gastoskwela v1.1.0 — Final Release]([https://github.com/clarxxinn/Gastoskwela/releases/tag/v1.1.0](https://github.com/clarxxinn/Gastoskwela/releases/tag/v1.2.0)
-
-## 🎯 Project Purpose
-
-Gastoskwela aims to help students develop better financial management and budgeting habits by organizing their allowance and daily expenses in single offline Android application.
-
----
-
-**Gastoskwela** — *Track your gastos, manage your allowance.*
