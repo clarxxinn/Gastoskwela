@@ -1,5 +1,6 @@
-<resources>
-  <style name="Base.Theme.Gastoskwela" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+<resources xmlns:tools="http://schemas.android.com/tools">
+  <style name="Base.Theme.Gastoskwela" parent="Theme.MaterialComponents.Light.NoActionBar">
+    <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
     <item name="android:fontFamily">@font/nunito_500</item>
     <item name="fontFamily">@font/nunito_500</item>
     <item name="colorPrimary">@color/purple_primary</item>
@@ -10,12 +11,13 @@
     <item name="android:textColorPrimary">@color/text_primary</item>
     <item name="android:textColorSecondary">@color/text_secondary</item>
     <item name="android:windowBackground">@color/background</item>
-    <item name="android:windowLightStatusBar">@bool/light_bars</item>
+    <item name="android:windowLightStatusBar">true</item>
     <item name="android:navigationBarColor">@color/tile</item>
   </style>
   <style name="Theme.Gastoskwela" parent="Base.Theme.Gastoskwela" />
   <style name="Theme.Gastoskwela.Setup" parent="Theme.Gastoskwela" />
   <style name="Theme.Gastoskwela.Starting" parent="Theme.SplashScreen">
+    <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
     <item name="windowSplashScreenBackground">@color/purple_primary</item>
     <item name="windowSplashScreenAnimatedIcon">@drawable/ic_gastoskwela_splash</item>
     <item name="postSplashScreenTheme">@style/Theme.Gastoskwela</item>

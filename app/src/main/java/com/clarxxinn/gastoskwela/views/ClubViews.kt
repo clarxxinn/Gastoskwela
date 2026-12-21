@@ -37,8 +37,8 @@ internal fun ImageView.badge(name: String, quick: Boolean = false, selected: Boo
 
 internal fun ImageView.badgeTone(tone: Int, quick: Boolean = false, selected: Boolean = false) {
     val outline = context.getColor(R.color.outline)
-    val ink = if (resources.getBoolean(R.bool.light_bars)) Color.rgb(33, 22, 42) else Color.WHITE
-    imageTintList = ColorStateList.valueOf(ColorUtils.blendARGB(tone, ink, if (ink == Color.WHITE) .28f else .20f))
+    val ink = Color.rgb(33, 22, 42)
+    imageTintList = ColorStateList.valueOf(ColorUtils.blendARGB(tone, ink, .20f))
     fun shape(color: Int) = GradientDrawable().apply {
         setColor(color)
         cornerRadius = dp(if (quick) 17 else 30).toFloat()

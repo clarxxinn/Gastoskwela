@@ -1,8 +1,10 @@
 package com.clarxxinn.gastoskwela
 
 import android.app.Activity
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
@@ -78,6 +80,32 @@ class BaonClubTest {
     }
 
     @Test
+    fun launcherArtworkFitsAdaptiveAndThemedIcons() {
+        val yellow = context.getColor(R.color.sun)
+        val icon = context.getDrawable(R.mipmap.ic_launcher) as AdaptiveIconDrawable
+        val surface = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888)
+        icon.setBounds(0, 0, 192, 192)
+        icon.draw(Canvas(surface))
+        assertEquals(yellow, surface.getPixel(96, 8))
+        assertEquals(yellow, surface.getPixel(8, 96))
+        assertEquals(0xffffe66a.toInt(), surface.getPixel(96, 96))
+        for (layer in listOf(icon.foreground, requireNotNull(icon.monochrome))) {
+            val bitmap = Bitmap.createBitmap(432, 432, Bitmap.Config.ARGB_8888)
+            layer.setBounds(0, 0, 432, 432)
+            layer.draw(Canvas(bitmap))
+            var pixels = 0
+            for (x in 0 until 432) for (y in 0 until 432) {
+                if (bitmap.getPixel(x, y) ushr 24 == 0) continue
+                pixels++
+                val dx = x - 215.5
+                val dy = y - 215.5
+                assertTrue("Launcher artwork outside 66dp safe area at ($x, $y)", dx * dx + dy * dy <= 132 * 132)
+            }
+            assertTrue(pixels > 1000)
+        }
+    }
+
+    @Test
     fun launchAndSetup() {
         val splash = Bitmap.createBitmap(288, 288, Bitmap.Config.ARGB_8888)
         context.getDrawable(R.drawable.ic_gastoskwela_splash)!!.apply {
@@ -90,6 +118,9 @@ class BaonClubTest {
             assertTrue((x - 143.5) * (x - 143.5) + (y - 143.5) * (y - 143.5) <= 96 * 96)
         }
         assertTrue(pixels > 1000)
+        // Rounded square corners extend beyond the inscribed circle.
+        assertEquals(context.getColor(R.color.sun), splash.getPixel(95, 74))
+        assertEquals(0, splash.getPixel(81, 60))
         val launch = Bitmap.createBitmap(380, 818, Bitmap.Config.ARGB_8888)
         launch.eraseColor(context.getColor(R.color.purple_primary))
         Canvas(launch).drawBitmap(splash, 46f, 265f, null)
@@ -183,24 +214,43 @@ class BaonClubTest {
 
     @Test
     @Config(qualifiers = "w320dp-h640dp-night-mdpi")
-    fun compactNightModeAndQuickAdd() {
+    fun compactHomeAndQuickAddStayLightWithSystemNightMode() {
+        assertEquals(Configuration.UI_MODE_NIGHT_YES,
+            context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)
         runBlocking(Dispatchers.IO) { db.clearAllTables() }
         Robolectric.buildActivity(MainActivity::class.java).setup().use {
             val activity = it.get()
             await { activity.findViewById<View>(R.id.quickAdd) != null }
-            activity.screen("night")
+            assertLightPalette(activity)
+            activity.screen("compact")
             val quick = activity.findViewById<ViewGroup>(R.id.quickAdd)
             (quick.getChildAt(0) as ViewGroup).getChildAt(2).performClick()
             val intent = shadowOf(activity).nextStartedActivity
             assertEquals("School Supplies", intent.getStringExtra(AddExpenseActivity.EXTRA_CATEGORY))
             Robolectric.buildActivity(AddExpenseActivity::class.java, intent).setup().use { form ->
+                assertLightPalette(form.get())
                 form.get().screen("school")
                 val grid = form.get().findViewById<CategoryGrid>(R.id.categories)
                 assertEquals("School Supplies", grid.category)
                 grid.category = "Projects"
                 form.recreate()
+                assertLightPalette(form.get())
                 assertEquals("Projects", form.get().findViewById<CategoryGrid>(R.id.categories).category)
             }
+        }
+    }
+
+    private fun assertLightPalette(activity: Activity) {
+        assertEquals(0xfffff9ed.toInt(), activity.getColor(R.color.background))
+        assertEquals(0xff25233c.toInt(), activity.getColor(R.color.text_primary))
+        val attrs = activity.obtainStyledAttributes(intArrayOf(
+            android.R.attr.isLightTheme, android.R.attr.forceDarkAllowed
+        ))
+        try {
+            assertTrue(attrs.getBoolean(0, false))
+            assertTrue(!attrs.getBoolean(1, true))
+        } finally {
+            attrs.recycle()
         }
     }
 }

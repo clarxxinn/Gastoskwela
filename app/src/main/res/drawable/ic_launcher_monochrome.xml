@@ -1,0 +1,28 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="150"
+    android:viewportHeight="150">
+    <group android:pivotX="75" android:pivotY="75" android:scaleX="0.56" android:scaleY="0.56">
+        <path
+            android:pathData="M33 88Q26 87 25 62M114 73Q130 79 127 48M61 113L56 131M89 110L101 125"
+            android:strokeColor="@color/white" android:strokeWidth="5" android:strokeLineCap="round" />
+        <path
+            android:pathData="M52 126Q65 125 63 137H38Q32 130 52 126ZM98 122Q116 114 119 126L98 134Z"
+            android:fillColor="@color/white" android:strokeColor="@color/white" android:strokeWidth="3" />
+        <group android:rotation="-12" android:pivotX="77" android:pivotY="76">
+            <path
+                android:pathData="M38 50A41 41 0 1 0 105 51M96 37V28L110 26L65 10L23 24L41 28V43Q59 55 90 45V31"
+                android:strokeWidth="5" android:strokeLineJoin="round" android:strokeColor="@color/white" />
+            <path
+                android:pathData="M23 24L65 10L110 26L66 35ZM89 49L94 38L99 49Z"
+                android:fillColor="@color/white" />
+            <path
+                android:pathData="M54 69V76M83 69V76M62 82Q70 94 78 81"
+                android:strokeColor="@color/white" android:strokeWidth="6" android:strokeLineCap="round" />
+        </group>
+        <path
+            android:pathData="M13 40L16 31L19 40L28 43L19 46L16 55L13 46L4 43ZM124 97L128 85L132 97L142 101L132 105L128 116L124 105L114 101Z"
+            android:fillColor="@color/white" />
+    </group>
+</vector>

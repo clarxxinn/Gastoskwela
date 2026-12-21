@@ -1,5 +1,5 @@
 <resources>
   <style name="Theme.Gastoskwela" parent="Base.Theme.Gastoskwela">
-    <item name="android:windowLightNavigationBar">@bool/light_bars</item>
+    <item name="android:windowLightNavigationBar">true</item>
   </style>
 </resources>

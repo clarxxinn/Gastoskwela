@@ -11,7 +11,7 @@ import androidx.core.view.WindowInsetsCompat
 
 /** Keep the background edge-to-edge and apply each inset only once, including on the bottom nav. */
 internal fun AppCompatActivity.setScreen(@LayoutRes layout: Int) {
-    val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
+    val bars = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK)
     enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
     setContentView(layout)
 

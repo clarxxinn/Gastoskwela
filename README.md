@@ -1,10 +1,12 @@
+<img src="documentation/baon-club-logo.png" width="80" alt="Baon Club coin mascot wearing a graduation cap">
+
 # Gastoskwela · Baon Club
 
 Gastoskwela is an offline Android budget tracker for students. Record your baon, log a jeepney ride or lunch, and see how much you have left in Philippine pesos (₱). Your records stay on your device in a Room database.
 
-**Version 1.3.0 · Build 5 · Android 8.0+ (API 26)**
+**Version 1.3.1 · Build 6 · Android 8.0+ (API 26)**
 
-[Download the 1.3.0 debug APK](https://github.com/clarxxinn/Gastoskwela/raw/refs/heads/main/apk/Gastoskwela-v1.3.0-debug.apk) · [Browse all 15 screens and dark mode](screenshots/README.md) · [Previous release](https://github.com/clarxxinn/Gastoskwela/releases/tag/v1.2.1)
+[Download the 1.3.1 debug APK](apk/Gastoskwela-v1.3.1-debug.apk?raw=true) · [Browse all 15 screens](screenshots/README.md) · [Previous release](https://github.com/clarxxinn/Gastoskwela/releases/tag/v1.2.1)
 
 | Home | Add expense | Reports |
 | :---: | :---: | :---: |
@@ -12,9 +14,13 @@ Gastoskwela is an offline Android budget tracker for students. Record your baon,
 
 *Rendered from the Android app with sample transactions.*
 
-## What’s new in Baon Club
+## What’s new in 1.3.1
 
-The redesign brings a coin mascot, Nunito type, and Lucide icons to all 15 screens. A yellow balance card and purple actions stay consistent across the app. The theme follows your device’s light or dark appearance.
+The Baon Club coin in a graduation cap is now the app icon. Look for the same [yellow logo](documentation/baon-club-logo.png) on the [splash screen](screenshots/01-splash.png), during [onboarding](screenshots/02-track-expenses.png), and on [Home](screenshots/07-home.png). Your Android launcher controls the outer shape of the app icon.
+
+All 15 screens now use the light theme, even when your phone is in dark mode. The cream background, dark text, yellow balance card, and purple buttons stay consistent throughout the app.
+
+## What you can do
 
 - **Set up your baon.** Pick a daily, weekly, or monthly preset, enter a custom amount with its source and date, or skip setup. A preset records one initial allowance.
 - **Log a purchase quickly.** Tap Pagkain, Pamasahe, School, or Load on Home to open a form with the category selected. The full picker also includes Groceries, Projects, Subs, and Others.
@@ -26,18 +32,18 @@ Future-dated records appear as **Scheduled** in the lists. They count toward bal
 
 ## Install or update
 
-1. Download [Gastoskwela-v1.3.0-debug.apk](apk/Gastoskwela-v1.3.0-debug.apk) on your Android device.
+1. Download [Gastoskwela-v1.3.1-debug.apk](apk/Gastoskwela-v1.3.1-debug.apk?raw=true) on your Android device.
 2. Open the APK. If Android asks, allow installation from the app you used to open it.
-3. Choose **Update** if you have the repository’s 1.2.1 build, or **Install** for a new installation.
+3. Choose **Update** if you have the repository’s 1.3.0 or 1.2.1 build, or **Install** for a new installation.
 
-The 1.3.0 and 1.2.1 APKs in this repository use the same signing certificate. The 1.2.0 APK uses a different certificate. If Android reports a signature conflict, use a separate device or emulator to try Baon Club. **Uninstalling Gastoskwela can erase your local records.**
+The 1.3.1, 1.3.0, and 1.2.1 APKs in this repository use the same signing certificate. The 1.2.0 APK uses a different certificate. If Android reports a signature conflict, use a separate device or emulator to try Baon Club. **Uninstalling Gastoskwela can erase your local records.**
 
 ### Verify the APK
 
-The debug APK was built from [`c52cc23`](https://github.com/clarxxinn/Gastoskwela/commit/c52cc23d8e57ee0bf81fe7f4b7d82d959f00e7e6). Compare your download’s SHA-256 checksum with the value below.
+Compare your download’s SHA-256 checksum with the value below.
 
 ```text
-bf4372f7de39669120833350b34903bb0dccc83f3acd0965d6c012bd246cf4f9
+5a097dff53dff6dc5d70691a39015a8a930d99f8a21e688a13f4c40d868c9da2
 ```
 
 ## Build and test
@@ -58,17 +64,17 @@ On Windows PowerShell, run the following inside the cloned repository.
 
 The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. To run the instrumented tests, start an Android emulator or connect a test device and run `sh gradlew :app:connectedDebugAndroidTest` or `.\gradlew.bat :app:connectedDebugAndroidTest`.
 
-### Verification for 1.3.0
+### Verification for 1.3.1
 
 | Check | Result |
 | --- | --- |
 | Debug APK | Built and signature verified |
-| Local tests | 23 passed, including Robolectric tests on API 35 |
+| Local tests | 24 passed, including Robolectric tests on API 35 |
 | Android lint | No issues found |
-| Screenshot coverage | [15 screens and two compact dark-mode views](screenshots/README.md) |
+| Screenshot coverage | [15 screens and two compact phone views](screenshots/README.md) |
 | Instrumented tests | Test APK built. Device and emulator tests have not been run for this build. |
 
-The local suite covers setup retries, database migration, date changes, peso calculations, draft restoration, quick add, report filters, and scrolling through 5,000 expenses.
+The local suite checks that the mascot fits within Android’s adaptive icon and splash screen boundaries. It also covers setup retries, database migration, date changes, peso calculations, draft restoration, quick add, report filters, and scrolling through 5,000 expenses.
 
 ## Project structure
 
