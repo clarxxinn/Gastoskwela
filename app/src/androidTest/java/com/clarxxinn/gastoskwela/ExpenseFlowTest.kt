@@ -12,6 +12,7 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -60,7 +61,7 @@ class ExpenseFlowTest {
                     .perform(scrollTo(), click())
                 onView(withId(R.id.etExpenseAmount)).perform(replaceText("25.50"))
                 scenario.recreate()
-                onView(withId(R.id.etExpenseAmount)).check(matches(withText("25.50")))
+                onView(withId(R.id.etExpenseAmount)).inRoot(isDialog()).check(matches(withText("25.50")))
                 onView(withText("Update")).perform(click())
                 val updated = runBlocking {
                     withTimeout(5000) {
@@ -89,7 +90,7 @@ class ExpenseFlowTest {
             onView(withId(R.id.btnHomeAllowance)).perform(scrollTo(), click())
             onView(withId(R.id.etAmount)).perform(replaceText("75.00"))
             scenario.recreate()
-            onView(withId(R.id.etAmount)).check(matches(withText("75.00")))
+            onView(withId(R.id.etAmount)).inRoot(isDialog()).check(matches(withText("75.00")))
             pressBack()
             onView(withId(R.id.tabAllowanceHistory)).perform(click())
             onView(withId(R.id.btnOverviewDate)).check(matches(isDisplayed()))
