@@ -1,70 +1,133 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<ScrollView xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:fillViewport="true">
-
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:scrollbars="none">
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:paddingHorizontal="@dimen/screen_gutter"
+      android:paddingTop="8dp"
+      android:paddingBottom="18dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:minHeight="45dp"
+        android:layout_marginBottom="14dp">
+      <TextView style="@style/ClubHeading"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:text="@string/add_allowance"
+          android:id="@+id/editorTitle" />
+      <ImageButton
+          android:layout_width="41dp"
+          android:layout_height="41dp"
+          android:background="@drawable/bg_close"
+          android:src="@drawable/ic_x"
+          android:contentDescription="@string/close"
+          android:id="@+id/btnAddExpenseBack" />
+    </LinearLayout>
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layoutAmount"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
+        android:background="@drawable/bg_amount"
+        android:padding="14dp">
+      <TextView style="@style/ClubLabel"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:gravity="center"
+          android:textColor="@color/link"
+          android:text="@string/amount" />
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:gravity="center_vertical"
+          android:layout_marginTop="5dp">
+        <Space android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView style="@style/ClubMoney"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:hint="@string/amount_pesos">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etAmount"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="numberDecimal"
-                android:singleLine="true" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layoutSource"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
+            android:textSize="32sp"
+            android:textColor="@color/link"
+            android:text="@string/peso" />
+        <EditText android:importantForAutofill="no" style="@style/ClubAmount"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:hint="@string/source_hint">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etSource"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textCapSentences"
-                android:singleLine="true" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSelectDate"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/select_date_title"
-            android:textAllCaps="false" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:hint="@string/notes_optional">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etNotes"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textMultiLine"
-                android:minLines="2" />
-        </com.google.android.material.textfield.TextInputLayout>
-
+            android:background="@null"
+            android:inputType="numberDecimal"
+            android:singleLine="true"
+            android:minHeight="48dp"
+            android:textColor="@color/link"
+            android:textColorHint="@color/amount_hint"
+            android:hint="@string/amount_hint"
+            android:maxWidth="220dp"
+            android:paddingHorizontal="4dp"
+            android:id="@+id/etAmount" />
+        <Space android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+      </LinearLayout>
     </LinearLayout>
+    <TextView style="@style/ClubLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/form_spacing"
+        android:layout_marginBottom="6dp"
+          android:text="@string/source" />
+    <EditText android:importantForAutofill="no" style="@style/ClubInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/allowance_source_hint"
+        android:inputType="textCapSentences"
+        android:id="@+id/etSource" />
+    <TextView style="@style/ClubLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/form_spacing"
+        android:layout_marginBottom="6dp"
+        android:labelFor="@+id/btnAllowanceDate"
+          android:text="@string/date" />
+    <TextView style="@style/ClubInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:drawableEndCompat="@drawable/ic_calendar"
+        android:textSize="14sp"
+        android:text="@string/select_date"
+        android:focusable="true"
+        android:id="@+id/btnAllowanceDate" />
+    <TextView style="@style/ClubLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/form_spacing"
+        android:layout_marginBottom="6dp"
+          android:text="@string/notes_optional" />
+    <EditText android:importantForAutofill="no" style="@style/ClubInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/notes_hint"
+        android:inputType="textCapSentences"
+        android:id="@+id/etNotes" />
+    <com.google.android.material.button.MaterialButton style="@style/ClubSubmit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/save_allowance"
+        android:layout_marginTop="@dimen/form_spacing"
+        app:icon="@drawable/ic_check"
+        android:id="@+id/saveAllowance" />
+    <androidx.appcompat.widget.AppCompatButton style="@style/ClubLink"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/delete_record"
+        android:textColor="@color/expense_red"
+        android:drawableTint="@color/expense_red"
+        android:layout_gravity="center_horizontal"
+        android:visibility="gone"
+        android:layout_marginTop="@dimen/form_spacing"
+        android:drawableStart="@drawable/ic_trash2"
+        android:id="@+id/deleteRecord" />
+  </LinearLayout>
 </ScrollView>

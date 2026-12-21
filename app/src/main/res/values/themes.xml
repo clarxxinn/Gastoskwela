@@ -1,41 +1,235 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <!-- Keep the light theme even when the device uses dark mode. -->
-    <style name="Base.Theme.Gastoskwela"
-        parent="Theme.MaterialComponents.Light.NoActionBar">
-
-        <item name="colorPrimary">@color/purple_primary</item>
-        <item name="colorPrimaryVariant">@color/purple_light</item>
-        <item name="colorSecondary">@color/purple_light</item>
-
-        <item name="android:colorAccent">@color/purple_primary</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
-        <item name="android:windowLightStatusBar">false</item>
-
-        <item name="android:statusBarColor">@color/purple_primary</item>
-
-        <item name="android:windowBackground">@color/background</item>
-
-        <item name="materialButtonStyle">
-            @style/Widget.MaterialComponents.Button
-        </item>
-
-    </style>
-
-    <style name="Theme.Gastoskwela" parent="Base.Theme.Gastoskwela" />
-
-    <style name="Theme.Gastoskwela.Setup" parent="Theme.Gastoskwela">
-        <item name="android:windowBackground">@color/white</item>
-    </style>
-
-    <style name="Theme.Gastoskwela.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/purple_primary</item>
-        <!-- The padded foreground keeps the cap and coin inside Android's splash icon mask. -->
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
-        <item name="postSplashScreenTheme">@style/Theme.Gastoskwela</item>
-    </style>
-
+  <style name="Base.Theme.Gastoskwela" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <item name="android:fontFamily">@font/nunito_500</item>
+    <item name="fontFamily">@font/nunito_500</item>
+    <item name="colorPrimary">@color/purple_primary</item>
+    <item name="colorSecondary">@color/link</item>
+    <item name="colorSurface">@color/tile</item>
+    <item name="colorOnSurface">@color/text_primary</item>
+    <item name="android:colorAccent">@color/link</item>
+    <item name="android:textColorPrimary">@color/text_primary</item>
+    <item name="android:textColorSecondary">@color/text_secondary</item>
+    <item name="android:windowBackground">@color/background</item>
+    <item name="android:windowLightStatusBar">@bool/light_bars</item>
+    <item name="android:navigationBarColor">@color/tile</item>
+  </style>
+  <style name="Theme.Gastoskwela" parent="Base.Theme.Gastoskwela" />
+  <style name="Theme.Gastoskwela.Setup" parent="Theme.Gastoskwela" />
+  <style name="Theme.Gastoskwela.Starting" parent="Theme.SplashScreen">
+    <item name="windowSplashScreenBackground">@color/purple_primary</item>
+    <item name="windowSplashScreenAnimatedIcon">@drawable/ic_gastoskwela_splash</item>
+    <item name="postSplashScreenTheme">@style/Theme.Gastoskwela</item>
+  </style>
+  <style name="ClubEditor" parent="Theme.Gastoskwela">
+    <item name="android:windowIsFloating">false</item>
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:windowSoftInputMode">adjustResize</item>
+  </style>
+  <style name="ClubTitle" parent="TextAppearance.AppCompat.Body1">
+    <item name="android:fontFamily">@font/nunito_900</item>
+    <item name="fontFamily">@font/nunito_900</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">26sp</item>
+    <item name="android:textColor">@color/text_primary</item>
+    <item name="android:letterSpacing">-0.038</item>
+    <item name="android:textStyle">normal</item>
+  </style>
+  <style name="ClubHeading" parent="TextAppearance.AppCompat.Body1">
+    <item name="android:fontFamily">@font/nunito_900</item>
+    <item name="fontFamily">@font/nunito_900</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">17sp</item>
+    <item name="android:textColor">@color/text_primary</item>
+    <item name="android:letterSpacing">-0.03</item>
+    <item name="android:textStyle">normal</item>
+  </style>
+  <style name="ClubLabel" parent="TextAppearance.AppCompat.Body1">
+    <item name="android:fontFamily">@font/nunito_700</item>
+    <item name="fontFamily">@font/nunito_700</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">13sp</item>
+    <item name="android:textColor">@color/text_primary</item>
+    <item name="android:letterSpacing">0</item>
+    <item name="android:textStyle">normal</item>
+  </style>
+  <style name="ClubBody" parent="TextAppearance.AppCompat.Body1">
+    <item name="android:fontFamily">@font/nunito_500</item>
+    <item name="fontFamily">@font/nunito_500</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">14sp</item>
+    <item name="android:textColor">@color/text_primary</item>
+    <item name="android:letterSpacing">-0.012</item>
+    <item name="android:textStyle">normal</item>
+  </style>
+  <style name="ClubSub" parent="TextAppearance.AppCompat.Body1">
+    <item name="android:fontFamily">@font/nunito_500</item>
+    <item name="fontFamily">@font/nunito_500</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">12sp</item>
+    <item name="android:textColor">@color/text_secondary</item>
+    <item name="android:letterSpacing">0</item>
+    <item name="android:textStyle">normal</item>
+  </style>
+  <style name="ClubMoney" parent="TextAppearance.AppCompat.Body1">
+    <item name="android:fontFamily">@font/nunito_900</item>
+    <item name="fontFamily">@font/nunito_900</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">36sp</item>
+    <item name="android:textColor">@color/text_primary</item>
+    <item name="android:letterSpacing">-0.04</item>
+    <item name="android:textStyle">normal</item>
+  </style>
+  <style name="ClubBrand" parent="TextAppearance.AppCompat.Body1">
+    <item name="android:fontFamily">@font/nunito_900</item>
+    <item name="fontFamily">@font/nunito_900</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">20sp</item>
+    <item name="android:textColor">@color/text_primary</item>
+    <item name="android:letterSpacing">-0.05</item>
+    <item name="android:textStyle">normal</item>
+  </style>
+  <style name="ClubEntry" parent="TextAppearance.AppCompat.Body1">
+    <item name="android:fontFamily">@font/nunito_700</item>
+    <item name="fontFamily">@font/nunito_700</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">14sp</item>
+    <item name="android:textColor">@color/text_primary</item>
+    <item name="android:letterSpacing">-0.02</item>
+    <item name="android:textStyle">normal</item>
+  </style>
+  <style name="ClubNav" parent="TextAppearance.AppCompat.Body1">
+    <item name="android:fontFamily">@font/nunito_700</item>
+    <item name="fontFamily">@font/nunito_700</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">@dimen/nav_text</item>
+    <item name="android:textColor">@color/text_secondary</item>
+    <item name="android:letterSpacing">0</item>
+    <item name="android:textStyle">normal</item>
+  </style>
+  <style name="ClubNavActive" parent="TextAppearance.AppCompat.Body1">
+    <item name="android:fontFamily">@font/nunito_800</item>
+    <item name="fontFamily">@font/nunito_800</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">@dimen/nav_text</item>
+    <item name="android:textColor">@color/link</item>
+    <item name="android:letterSpacing">0</item>
+    <item name="android:textStyle">normal</item>
+  </style>
+  <style name="ClubIntro" parent="TextAppearance.AppCompat.Body1">
+    <item name="android:fontFamily">@font/nunito_900</item>
+    <item name="fontFamily">@font/nunito_900</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">29sp</item>
+    <item name="android:textColor">@color/text_primary</item>
+    <item name="android:letterSpacing">-0.03</item>
+    <item name="android:textStyle">normal</item>
+  </style>
+  <style name="ClubValue" parent="TextAppearance.AppCompat.Body1">
+    <item name="android:fontFamily">@font/nunito_800</item>
+    <item name="fontFamily">@font/nunito_800</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">18sp</item>
+    <item name="android:textColor">@color/text_primary</item>
+    <item name="android:letterSpacing">-0.025</item>
+    <item name="android:textStyle">normal</item>
+  </style>
+  <style name="ClubButton" parent="Widget.AppCompat.Button.Borderless">
+    <item name="android:fontFamily">@font/nunito_700</item>
+    <item name="fontFamily">@font/nunito_700</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">13sp</item>
+    <item name="android:textColor">@color/white</item>
+    <item name="android:letterSpacing">0</item>
+    <item name="android:textStyle">normal</item>
+    <item name="android:background">@drawable/bg_action</item>
+    <item name="android:minHeight">51dp</item>
+    <item name="android:minWidth">0dp</item>
+    <item name="android:paddingHorizontal">8dp</item>
+    <item name="android:paddingTop">9dp</item>
+    <item name="android:paddingBottom">12dp</item>
+    <item name="android:gravity">center</item>
+    <item name="android:textAllCaps">false</item>
+    <item name="android:stateListAnimator">@null</item>
+    <item name="android:drawablePadding">6dp</item>
+    <item name="android:drawableTint">@color/white</item>
+    <item name="android:foreground">?attr/selectableItemBackground</item>
+  </style>
+  <style name="ClubAction" parent="ClubButton">
+    <item name="android:textSize">@dimen/action_text</item>
+    <item name="iconGravity">textStart</item>
+    <item name="iconSize">17dp</item>
+    <item name="iconPadding">6dp</item>
+    <item name="iconTint">@color/white</item>
+    <item name="backgroundTint">@null</item>
+    <item name="android:insetTop">0dp</item>
+    <item name="android:insetBottom">0dp</item>
+  </style>
+  <style name="ClubSubmit" parent="ClubAction">
+    <item name="android:minHeight">54dp</item>
+    <item name="android:textSize">15sp</item>
+  </style>
+  <style name="ClubAmount" parent="ClubMoney">
+    <item name="android:fontFamily">@font/nunito_800</item>
+    <item name="fontFamily">@font/nunito_800</item>
+    <item name="android:textColorHint">@color/amount_hint</item>
+    <item name="android:letterSpacing">-0.028</item>
+  </style>
+  <style name="ClubLink" parent="ClubButton">
+    <item name="android:background">@android:color/transparent</item>
+    <item name="android:textColor">@color/link</item>
+    <item name="android:drawableTint">@color/link</item>
+    <item name="android:minHeight">41dp</item>
+    <item name="android:padding">0dp</item>
+    <item name="android:paddingHorizontal">0dp</item>
+    <item name="android:paddingVertical">0dp</item>
+    <item name="android:paddingBottom">0dp</item>
+    <item name="android:paddingTop">0dp</item>
+  </style>
+  <style name="ClubTab" parent="ClubLink">
+    <item name="android:background">@drawable/bg_tab</item>
+    <item name="android:textSize">12sp</item>
+    <item name="android:minHeight">37dp</item>
+    <item name="android:textColor">@color/tab_text</item>
+  </style>
+  <style name="ClubInput" parent="">
+    <item name="android:fontFamily">@font/nunito_500</item>
+    <item name="fontFamily">@font/nunito_500</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textSize">16sp</item>
+    <item name="android:textColor">@color/text_primary</item>
+    <item name="android:letterSpacing">0</item>
+    <item name="android:textStyle">normal</item>
+    <item name="android:background">@drawable/bg_field</item>
+    <item name="android:minHeight">47dp</item>
+    <item name="android:paddingHorizontal">13dp</item>
+    <item name="android:paddingVertical">10dp</item>
+    <item name="android:textColorHint">@color/text_secondary</item>
+    <item name="android:singleLine">true</item>
+    <item name="android:drawableTint">@color/text_secondary</item>
+    <item name="android:drawablePadding">8dp</item>
+    <item name="android:gravity">start|center_vertical</item>
+  </style>
+  <style name="ClubIndicator" parent="">
+    <item name="android:width">51dp</item>
+    <item name="android:height">29dp</item>
+    <item name="android:color">@color/sun</item>
+    <item name="shapeAppearance">@style/ClubPill</item>
+  </style>
+  <style name="ClubPill" parent="">
+    <item name="cornerSize">50%</item>
+  </style>
+  <style name="ClubChip" parent="Widget.MaterialComponents.Chip.Choice">
+    <item name="android:textAppearance">@style/ClubSub</item>
+    <item name="android:textColor">@color/expense_chip_text</item>
+    <item name="chipBackgroundColor">@color/expense_chip_background</item>
+    <item name="chipStrokeColor">@color/chip_line</item>
+    <item name="chipStrokeWidth">1dp</item>
+    <item name="chipMinHeight">34dp</item>
+    <item name="chipStartPadding">7dp</item>
+    <item name="chipEndPadding">7dp</item>
+    <item name="textStartPadding">4dp</item>
+    <item name="textEndPadding">4dp</item>
+    <item name="checkedIconVisible">false</item>
+    <item name="ensureMinTouchTargetSize">false</item>
+  </style>
 </resources>

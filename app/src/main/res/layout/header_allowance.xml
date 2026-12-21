@@ -1,447 +1,143 @@
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingStart="20dp"
-    android:paddingEnd="20dp"
-    android:paddingTop="18dp"
-    android:paddingBottom="10dp">
-
-    <!-- OVERVIEW -->
-    <LinearLayout
-        android:id="@+id/allowanceOverviewSection"
-        android:layout_width="match_parent"
+    android:orientation="vertical">
+  <TextView style="@style/ClubTitle"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center_vertical"
+      android:minHeight="45dp"
+      android:layout_marginBottom="14dp"
+      android:text="@string/allowance" />
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="horizontal"
+      android:gravity="center_vertical"
+      android:background="@drawable/bg_segment"
+      android:padding="4dp"
+      android:layout_marginBottom="17dp">
+    <androidx.appcompat.widget.AppCompatButton style="@style/ClubTab"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <!-- PURPLE BALANCE CARD -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="130dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:padding="20dp"
-            android:background="@drawable/bg_allowance_balance">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/current_balance"
-                    android:textColor="#EAE3FF"
-                    android:textSize="12sp"
-                    android:fontFamily="@font/poppins_medium" />
-
-                <TextView
-                    android:id="@+id/tvAllowanceBalance"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:text="@string/zero_pesos"
-                    android:textColor="#FFFFFF"
-                    android:textSize="28sp"
-                    android:fontFamily="@font/poppins_bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:text="@string/student_budget"
-                    android:textColor="#EAE3FF"
-                    android:textSize="11sp"
-                    android:fontFamily="@font/poppins_regular" />
-            </LinearLayout>
-
-            <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:padding="8dp"
-                android:src="@drawable/ic_allowance_wallet"
-                android:contentDescription="@string/wallet" />
-        </LinearLayout>
-
-        <!-- TOTAL CARDS -->
-        <com.clarxxinn.gastoskwela.views.AdaptiveRow
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="5dp"
-                android:orientation="vertical"
-                android:padding="13dp"
-                android:background="@drawable/bg_allowance_summary">
-
-                <ImageView
-                    android:layout_width="25dp"
-                    android:layout_height="25dp"
-                    android:src="@drawable/ic_allowance_income"
-                    android:contentDescription="@string/received" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/total_received"
-                    android:textColor="#6B7280"
-                    android:textSize="11sp"
-                    android:fontFamily="@font/poppins_regular" />
-
-                <TextView
-                    android:id="@+id/tvTotalAllowance"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="@string/zero_pesos"
-                    android:textColor="#1F2937"
-                    android:textSize="17sp"
-                    android:fontFamily="@font/poppins_bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="5dp"
-                android:orientation="vertical"
-                android:padding="13dp"
-                android:background="@drawable/bg_allowance_summary">
-
-                <ImageView
-                    android:layout_width="25dp"
-                    android:layout_height="25dp"
-                    android:src="@drawable/ic_allowance_spent"
-                    android:contentDescription="@string/spent" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/total_spent"
-                    android:textColor="#6B7280"
-                    android:textSize="11sp"
-                    android:fontFamily="@font/poppins_regular" />
-
-                <TextView
-                    android:id="@+id/tvAllowanceSpent"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="@string/zero_pesos"
-                    android:textColor="#1F2937"
-                    android:textSize="17sp"
-                    android:fontFamily="@font/poppins_bold" />
-            </LinearLayout>
-        </com.clarxxinn.gastoskwela.views.AdaptiveRow>
-
-        <!-- ADD ALLOWANCE BEFORE SUMMARY -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAddAllowance"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="50dp"
-            android:layout_marginTop="15dp"
-            android:text="@string/add_allowance"
-            android:textAllCaps="false"
-            android:textSize="13sp"
-            android:textColor="#FFFFFF"
-            android:fontFamily="@font/poppins_semibold"
-            app:icon="@drawable/ic_allowance_plus"
-            app:iconTint="#FFFFFF"
-            app:iconGravity="textStart"
-            app:iconPadding="9dp"
-            app:backgroundTint="#6547ED"
-            app:cornerRadius="12dp" />
-
-        <!-- FINANCIAL SUMMARY -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="23dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/financial_summary"
-                android:textColor="#1F2937"
-                android:textSize="15sp"
-                android:fontFamily="@font/poppins_semibold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/received_spent"
-                android:textColor="#929AB2"
-                android:textSize="11sp"
-                android:fontFamily="@font/poppins_regular" />
-        </LinearLayout>
-
-        <GridLayout
-            android:id="@+id/allowanceQuickSummary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:columnCount="2"
-            android:orientation="horizontal" />
-
-        <!-- RECENT ALLOWANCE -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="23dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/recent_allowance"
-                android:textColor="#1F2937"
-                android:textSize="15sp"
-                android:fontFamily="@font/poppins_semibold" />
-
-            <TextView
-                android:id="@+id/tvAllowanceCount"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/no_records"
-                android:textColor="#929AB2"
-                android:textSize="11sp"
-                android:fontFamily="@font/poppins_regular" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvEmptyAllowance"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:gravity="center"
-            android:text="@string/empty_allowance"
-            android:textColor="#929AB2"
-            android:textSize="12sp"
-            android:fontFamily="@font/poppins_regular" />
-
-    </LinearLayout>
-
-    <!-- HISTORY -->
+        android:text="@string/overview"
+        android:layout_weight="1"
+        android:id="@+id/tabAllowanceOverview" />
+    <androidx.appcompat.widget.AppCompatButton style="@style/ClubTab"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="@string/history"
+        android:layout_weight="1"
+        android:id="@+id/tabAllowanceHistory" />
+  </LinearLayout>
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:id="@+id/overviewContent">
+    <include layout="@layout/balance" />
+  </LinearLayout>
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:visibility="gone"
+      android:id="@+id/historyContent">
+    <include layout="@layout/period_picker" />
     <LinearLayout
-        android:id="@+id/allowanceHistorySection"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:visibility="gone">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:drawableEndCompat="@drawable/ic_allowance_calendar"
-            android:gravity="center_vertical"
-            android:text="@string/financial_history"
-            android:textColor="#1F2937"
-            android:textSize="15sp"
-            android:fontFamily="@font/poppins_semibold" />
-
-        <!-- PERIOD SELECTOR -->
-        <TextView
-            android:id="@+id/btnOverviewPeriod"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:layout_marginTop="14dp"
-            android:gravity="center"
-            android:text="@string/daily_selector"
-            android:textColor="#6547ED"
-            android:textSize="13sp"
-            android:fontFamily="@font/poppins_semibold"
-            android:background="@drawable/bg_allowance_period"
-            android:clickable="true"
-            android:focusable="true" />
-
-        <!-- DATE NAVIGATION -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/btnOverviewPrevious"
-                android:layout_width="40dp"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center"
-                android:text="@string/previous_arrow"
-                android:textSize="28sp"
-                android:textColor="#6547ED"
-                android:clickable="true"
-                android:focusable="true" />
-
-            <TextView
-                android:id="@+id/btnOverviewDate"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/select_date"
-                android:textColor="#374151"
-                android:textSize="12sp"
-                android:fontFamily="@font/poppins_medium"
-                android:clickable="true"
-                android:focusable="true" />
-
-            <TextView
-                android:id="@+id/btnOverviewNext"
-                android:layout_width="40dp"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center"
-                android:text="@string/next_arrow"
-                android:textSize="28sp"
-                android:textColor="#6547ED"
-                android:clickable="true"
-                android:focusable="true" />
-        </LinearLayout>
-
-        <!-- HISTORY BALANCE -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="vertical"
-            android:padding="20dp"
-            android:background="@drawable/bg_allowance_balance">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/remaining_balance"
-                android:textColor="#EAE3FF"
-                android:textSize="12sp"
-                android:fontFamily="@font/poppins_medium" />
-
-            <TextView
-                android:id="@+id/tvHistoryBalance"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:text="@string/zero_pesos"
-                android:textColor="#FFFFFF"
-                android:textSize="27sp"
-                android:fontFamily="@font/poppins_bold" />
-
-            <TextView
-                android:id="@+id/tvOverviewOpening"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/opening_balance_zero"
-                android:textColor="#EAE3FF"
-                android:textSize="11sp"
-                android:fontFamily="@font/poppins_regular" />
-        </LinearLayout>
-
-        <!-- HISTORY TOTALS -->
-        <com.clarxxinn.gastoskwela.views.AdaptiveRow
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="5dp"
-                android:orientation="vertical"
-                android:padding="14dp"
-                android:background="@drawable/bg_allowance_summary">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/received"
-                    android:textColor="#6B7280"
-                    android:textSize="11sp"
-                    android:fontFamily="@font/poppins_regular" />
-
-                <TextView
-                    android:id="@+id/tvHistoryReceived"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:text="@string/zero_pesos"
-                    android:textColor="#16A34A"
-                    android:textSize="17sp"
-                    android:fontFamily="@font/poppins_bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="5dp"
-                android:orientation="vertical"
-                android:padding="14dp"
-                android:background="@drawable/bg_allowance_summary">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/spent"
-                    android:textColor="#6B7280"
-                    android:textSize="11sp"
-                    android:fontFamily="@font/poppins_regular" />
-
-                <TextView
-                    android:id="@+id/tvHistorySpent"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:text="@string/zero_pesos"
-                    android:textColor="#DC2626"
-                    android:textSize="17sp"
-                    android:fontFamily="@font/poppins_bold" />
-            </LinearLayout>
-        </com.clarxxinn.gastoskwela.views.AdaptiveRow>
-
-        <!-- EXPENSE BREAKDOWN -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/allowance_breakdown"
-            android:textColor="#1F2937"
-            android:textSize="15sp"
-            android:fontFamily="@font/poppins_semibold" />
-
-        <TextView
-            android:id="@+id/tvOverviewEmpty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:gravity="center"
-            android:text="@string/empty_period"
-            android:textColor="#929AB2"
-            android:textSize="12sp"
-            android:fontFamily="@font/poppins_regular" />
-
+        android:background="@drawable/bg_panel"
+        android:padding="16dp">
+      <TextView style="@style/ClubSub"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:text="@string/closing" />
+      <TextView style="@style/ClubMoney"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:text="@string/zero_pesos"
+          android:id="@+id/tvHistoryBalance" />
+      <TextView style="@style/ClubSub"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:id="@+id/tvOverviewOpening" />
     </LinearLayout>
+  </LinearLayout>
+  <com.clarxxinn.gastoskwela.views.AdaptiveRow
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="horizontal"
+      android:gravity="center_vertical"
+      android:layout_marginTop="14dp">
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bg_panel"
+        android:padding="14dp"
+        android:layout_weight="1">
+      <TextView style="@style/ClubSub"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          app:drawableStartCompat="@drawable/ic_arrow_down_left"
+          android:drawablePadding="5dp"
+          app:drawableTint="@color/text_secondary"
+          android:text="@string/received" />
+      <TextView style="@style/ClubValue"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:textColor="@color/income_green"
+          android:layout_marginTop="6dp"
+          android:text="@string/zero_pesos"
+          android:id="@+id/received" />
+    </LinearLayout>
+    <Space android:layout_width="10dp" android:layout_height="1dp" />
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bg_panel"
+        android:padding="14dp"
+        android:layout_weight="1">
+      <TextView style="@style/ClubSub"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          app:drawableStartCompat="@drawable/ic_arrow_up_right"
+          android:drawablePadding="5dp"
+          app:drawableTint="@color/text_secondary"
+          android:text="@string/spent" />
+      <TextView style="@style/ClubValue"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:textColor="@color/text_primary"
+          android:layout_marginTop="6dp"
+          android:text="@string/zero_pesos"
+          android:id="@+id/spent" />
+    </LinearLayout>
+  </com.clarxxinn.gastoskwela.views.AdaptiveRow>
+  <com.google.android.material.button.MaterialButton style="@style/ClubSubmit"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:text="@string/add_allowance"
+      android:layout_marginTop="14dp"
+      app:icon="@drawable/ic_plus"
+      android:id="@+id/btnAddAllowance" />
+  <TextView style="@style/ClubHeading"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:minHeight="41dp"
+      android:gravity="center_vertical"
+      android:layout_marginTop="7dp"
+      android:text="@string/money_received"
+      android:id="@+id/recordTitle" />
+  <TextView style="@style/ClubSub"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:padding="20dp"
+      android:gravity="center"
+      android:visibility="gone"
+      android:text="@string/empty_allowance"
+      android:id="@+id/tvEmptyAllowance" />
 </LinearLayout>

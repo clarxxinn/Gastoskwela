@@ -1,0 +1,71 @@
+<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/bg_hero"
+    android:minHeight="163dp">
+  <LinearLayout
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:layout_weight="6"
+      android:paddingStart="18dp"
+      android:paddingEnd="0dp"
+      android:paddingTop="16dp"
+      android:paddingBottom="20dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+      <TextView style="@style/ClubLabel"
+          android:layout_width="wrap_content"
+          android:maxWidth="125dp"
+          android:layout_height="wrap_content"
+          android:textColor="@color/hero_ink"
+          android:text="@string/balance" />
+      <ImageButton
+          android:layout_width="34dp"
+          android:layout_height="32dp"
+          android:background="?attr/selectableItemBackgroundBorderless"
+          android:src="@drawable/ic_eye"
+          app:tint="@color/hero_ink"
+          android:contentDescription="@string/hide"
+          android:id="@+id/eye" />
+    </LinearLayout>
+    <TextView style="@style/ClubMoney"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/hero_ink"
+        android:maxLines="2"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="15sp"
+        android:autoSizeMaxTextSize="36sp"
+        android:autoSizeStepGranularity="1sp"
+        android:minHeight="44dp"
+        android:text="@string/zero_pesos"
+        android:id="@+id/tvHomeBalance" />
+    <ProgressBar style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:indeterminate="false"
+        android:progressDrawable="@drawable/budget_progress"
+        android:layout_marginTop="17dp"
+        android:id="@+id/budget" />
+    <TextView style="@style/ClubSub" android:fontFamily="@font/nunito_600" app:fontFamily="@font/nunito_600"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/hero_ink"
+        android:layout_marginTop="8dp"
+        android:id="@+id/balanceFoot" />
+  </LinearLayout>
+  <ImageView android:contentDescription="@null"
+      android:layout_width="0dp"
+      android:layout_height="132dp"
+      android:src="@drawable/ic_buddy"
+      android:layout_weight="4"
+      android:adjustViewBounds="true"
+      android:maxHeight="136dp"
+      android:id="@+id/heroArt" />
+</LinearLayout>

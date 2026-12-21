@@ -1,20 +1,23 @@
 package com.clarxxinn.gastoskwela
 
 import android.content.Intent
+import android.graphics.drawable.InsetDrawable
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
+import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.edit
-import com.google.android.material.button.MaterialButton
+import com.clarxxinn.gastoskwela.views.PosterView
+import com.clarxxinn.gastoskwela.views.dp
 
 class OnboardingActivity : AppCompatActivity() {
 
-    private lateinit var illustration: ImageView
+    private lateinit var illustration: PosterView
     private lateinit var titleText: TextView
     private lateinit var descriptionText: TextView
-    private lateinit var nextButton: MaterialButton
+    private lateinit var nextButton: Button
     private lateinit var skipButton: TextView
     private lateinit var indicators: List<View>
 
@@ -30,12 +33,6 @@ class OnboardingActivity : AppCompatActivity() {
         R.string.onboarding_expenses_body,
         R.string.onboarding_reports_body,
         R.string.onboarding_goals_body
-    )
-
-    private val illustrations = listOf(
-        R.drawable.ic_onboarding_expenses,
-        R.drawable.ic_onboarding_reports,
-        R.drawable.ic_onboarding_goals
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,27 +75,21 @@ class OnboardingActivity : AppCompatActivity() {
         titleText.setText(titles[currentPage])
         descriptionText.setText(descriptions[currentPage])
 
-        illustration.setImageResource(
-            illustrations[currentPage]
-        )
-
+        illustration.page = currentPage
         indicators.forEachIndexed { index, indicator ->
-            indicator.setBackgroundResource(
-                if (index == currentPage) {
-                    R.drawable.bg_onboarding_indicator_active
-                } else {
-                    R.drawable.bg_onboarding_indicator_inactive
-                }
-            )
+            val active = index == currentPage
+            val drawable = if (active) R.drawable.bg_onboarding_indicator_active
+                else R.drawable.bg_onboarding_indicator_inactive
+            val side = indicator.dp(if (active) 3 else 10)
+            val vertical = indicator.dp(18)
+            indicator.background = InsetDrawable(AppCompatResources.getDrawable(this, drawable), side, vertical, side, vertical)
+            indicator.isSelected = active
+            indicator.setOnClickListener {
+                currentPage = index
+                showPage()
+            }
         }
-
         nextButton.setText(if (currentPage == 2) R.string.get_started else R.string.next)
-
-        skipButton.visibility = if (currentPage == 2) {
-            View.INVISIBLE
-        } else {
-            View.VISIBLE
-        }
     }
 
     private fun finishOnboarding() {

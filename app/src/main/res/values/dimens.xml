@@ -1,0 +1,10 @@
+<resources>
+    <dimen name="screen_gutter">13dp</dimen>
+    <dimen name="action_text">12sp</dimen>
+    <dimen name="nav_text">10sp</dimen>
+    <dimen name="card_radius">24dp</dimen>
+    <dimen name="control_radius">16dp</dimen>
+    <dimen name="outline_width">1.7dp</dimen>
+    <dimen name="shadow_depth">3dp</dimen>
+    <dimen name="form_spacing">12dp</dimen>
+</resources>

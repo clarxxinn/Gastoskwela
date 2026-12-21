@@ -1,0 +1,15 @@
+<resources>
+  <color name="background">#211d2c</color>
+  <color name="tile">#322a40</color>
+  <color name="text_primary">#fff8eb</color>
+  <color name="text_secondary">#cabfd0</color>
+  <color name="line">#584864</color>
+  <color name="link">#d6c5ff</color>
+  <color name="purple_soft">#4b356b</color>
+  <color name="outline">#b5a4ce</color>
+  <color name="expense_red">#ff98a8</color>
+  <color name="income_green">#67e1b9</color>
+  <color name="segment">#322d3d</color>
+  <color name="bars">#675586</color>
+  <color name="amount_hint">#8cd6c5ff</color>
+</resources>

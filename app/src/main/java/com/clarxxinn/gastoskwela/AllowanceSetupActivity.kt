@@ -3,7 +3,9 @@ package com.clarxxinn.gastoskwela
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -16,32 +18,27 @@ import androidx.lifecycle.lifecycleScope
 import com.clarxxinn.gastoskwela.data.Allowance
 import com.clarxxinn.gastoskwela.data.GastoskwelaDatabase
 import com.clarxxinn.gastoskwela.utils.MoneyUtils
+import com.clarxxinn.gastoskwela.views.badgeTone
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class AllowanceSetupActivity : AppCompatActivity() {
 
-    private var selectedFrequency = "Daily"
+    private var selectedFrequency = "Weekly"
+    private var selectedDate = LocalDate.now()
     private var currentStep = 1
     private var isSaving = false
     private var isAnimating = false
 
     private lateinit var frequencySection: LinearLayout
     private lateinit var detailsSection: LinearLayout
-    private lateinit var titleText: TextView
-    private lateinit var subtitleText: TextView
-    private lateinit var frequencyText: TextView
     private lateinit var nextButton: MaterialButton
     private lateinit var setupScroll: ScrollView
 
-    private lateinit var amountInput: TextInputEditText
-    private lateinit var sourceInput: TextInputEditText
-    private lateinit var amountLayout: TextInputLayout
-    private lateinit var sourceLayout: TextInputLayout
+    private lateinit var amountInput: EditText
+    private lateinit var sourceInput: EditText
 
     private lateinit var cards: Map<String, LinearLayout>
 
@@ -50,23 +47,18 @@ class AllowanceSetupActivity : AppCompatActivity() {
         setScreen(R.layout.activity_allowance_setup)
 
         selectedFrequency = savedInstanceState
-            ?.getString("selectedFrequency") ?: "Daily"
+            ?.getString("selectedFrequency") ?: "Weekly"
 
         currentStep = savedInstanceState
             ?.getInt("currentStep") ?: 1
 
         frequencySection = findViewById(R.id.setupFrequencySection)
         detailsSection = findViewById(R.id.setupDetailsSection)
-        titleText = findViewById(R.id.tvSetupTitle)
-        subtitleText = findViewById(R.id.tvSetupSubtitle)
-        frequencyText = findViewById(R.id.tvSetupFrequency)
         nextButton = findViewById(R.id.btnSetupNext)
         setupScroll = findViewById(R.id.setupScroll)
 
         amountInput = findViewById(R.id.etSetupAmount)
         sourceInput = findViewById(R.id.etSetupSource)
-        amountLayout = findViewById(R.id.layoutSetupAmount)
-        sourceLayout = findViewById(R.id.layoutSetupSource)
 
         cards = mapOf(
             "Daily" to findViewById(R.id.cardDaily),
@@ -75,7 +67,14 @@ class AllowanceSetupActivity : AppCompatActivity() {
             "Custom" to findViewById(R.id.cardCustom)
         )
 
-        cards.forEach { (frequency, card) ->
+        selectedDate = savedInstanceState?.getString("date")?.let(LocalDate::parse) ?: LocalDate.now()
+        findViewById<TextView>(R.id.btnSetupDate).bindDate(selectedDate) { selectedDate = it }
+        findViewById<View>(R.id.skipSetup).setOnClickListener {
+            if (!isSaving && !isAnimating) openDashboard("Skipped")
+        }
+        val tones = intArrayOf(R.color.orange, R.color.purple_light, R.color.teal, R.color.blue)
+        cards.entries.forEachIndexed { index, (frequency, card) ->
+            (card.getChildAt(0) as ImageView).badgeTone(getColor(tones[index]))
             card.setOnClickListener {
                 if (!isSaving && !isAnimating && currentStep == 1) {
                     selectedFrequency = frequency
@@ -123,7 +122,6 @@ class AllowanceSetupActivity : AppCompatActivity() {
             }
         }
 
-        updateSelection()
         showStep()
 
         // A committed setup can outlive the activity or its preferences.
@@ -138,45 +136,25 @@ class AllowanceSetupActivity : AppCompatActivity() {
         cards.forEach { (frequency, card) ->
             val selected = frequency == selectedFrequency
 
-            card.setBackgroundResource(
-                if (selected) {
-                    R.drawable.bg_setup_card_selected
-                } else {
-                    R.drawable.bg_setup_card_unselected
-                }
-            )
-
             card.isSelected = selected
+            (card.getChildAt(2) as ImageView).setImageResource(
+                if (selected) R.drawable.ic_circle_check else R.drawable.ic_circle
+            )
         }
-
-        frequencyText.text = when (selectedFrequency) {
-            "Daily" -> "Daily allowance selected."
-            "Weekly" -> "Weekly allowance selected."
-            "Monthly" -> "Monthly allowance selected."
-            else -> "Custom / Irregular allowance selected."
-        }
+        nextButton.setText(when {
+            currentStep == 2 -> R.string.save_continue
+            selectedFrequency == "Custom" -> R.string.enter_amount
+            else -> R.string.save_allowance
+        })
     }
 
     private fun showStep() {
-        frequencySection.visibility =
-            if (currentStep == 1) View.VISIBLE else View.GONE
-
-        detailsSection.visibility =
-            if (currentStep == 2) View.VISIBLE else View.GONE
-
-        if (currentStep == 1) {
-            titleText.setText(R.string.setup_title)
-            subtitleText.setText(R.string.setup_subtitle)
-            nextButton.setText(R.string.next)
-        } else {
-            titleText.setText(R.string.allowance_details)
-            subtitleText.setText(R.string.setup_custom)
-            nextButton.setText(R.string.save_continue)
-        }
-
-        setupScroll.post {
-            setupScroll.scrollTo(0, 0)
-        }
+        frequencySection.visibility = if (currentStep == 1) View.VISIBLE else View.GONE
+        detailsSection.visibility = if (currentStep == 2) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.skipSetup).visibility = frequencySection.visibility
+        nextButton.setIconResource(if (currentStep == 2) R.drawable.ic_check else 0)
+        updateSelection()
+        setupScroll.scrollTo(0, 0)
     }
 
     private fun animateToStep(targetStep: Int) {
@@ -247,8 +225,8 @@ class AllowanceSetupActivity : AppCompatActivity() {
     }
 
     private fun saveCustomAllowance() {
-        amountLayout.error = null
-        sourceLayout.error = null
+        amountInput.error = null
+        sourceInput.error = null
 
         val amount = MoneyUtils.parseCentavos(
             amountInput.text?.toString().orEmpty()
@@ -260,11 +238,11 @@ class AllowanceSetupActivity : AppCompatActivity() {
             .orEmpty()
 
         if (amount == null || amount <= 0L) {
-            amountLayout.error = "Enter a valid positive amount"
+            amountInput.error = "Enter a valid positive amount"
         }
 
         if (source.isBlank()) {
-            sourceLayout.error = "Allowance source is required"
+            sourceInput.error = "Allowance source is required"
         }
 
         if (amount == null || amount <= 0L || source.isBlank()) {
@@ -293,7 +271,7 @@ class AllowanceSetupActivity : AppCompatActivity() {
                     Allowance(
                         amountCentavos = amountCentavos,
                         source = source,
-                        date = LocalDate.now().toString(),
+                        date = (if (currentStep == 2) selectedDate else LocalDate.now()).toString(),
                         notes = "Initial $selectedFrequency allowance"
                     ),
                     selectedFrequency
@@ -329,6 +307,7 @@ class AllowanceSetupActivity : AppCompatActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("date", selectedDate.toString())
         outState.putString("selectedFrequency", selectedFrequency)
         outState.putInt("currentStep", currentStep)
         super.onSaveInstanceState(outState)

@@ -3,11 +3,6 @@ package com.clarxxinn.gastoskwela.fragments
 import com.clarxxinn.gastoskwela.data.Expense
 import com.clarxxinn.gastoskwela.utils.ExpenseCategories
 import java.time.LocalDate
-import java.time.YearMonth
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-
-private val monthFormat = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)
 
 internal data class ExpenseSearch(val text: String = "", val category: String? = null) {
     fun matches(expense: Expense): Boolean {
@@ -21,16 +16,18 @@ internal data class ExpenseSearch(val text: String = "", val category: String? =
     fun results(expenses: List<Expense>, today: LocalDate): ExpenseResults {
         val rows = mutableListOf<TransactionRow>()
         val date = today.toString()
-        var month: String? = null
+        var group = -1
+        var day = ""
         var count = 0
         for (expense in expenses) {
             if (!matches(expense)) continue
-            val key = expense.date.take(7)
-            if (key != month) {
-                month = key
-                val title = runCatching { YearMonth.parse(key).format(monthFormat) }.getOrDefault(key)
-                rows.add(TransactionRow.Heading(title))
+            if (day != expense.date || group < 0) {
+                day = expense.date
+                group = rows.size
+                rows.add(TransactionRow.Heading(dayLabel(day, today)))
             }
+            val heading = rows[group] as TransactionRow.Heading
+            rows[group] = heading.copy(total = heading.total + expense.amountCentavos.toBigInteger())
             rows.add(TransactionRow.Purchase(expense, expense.date > date))
             count++
         }

@@ -79,12 +79,12 @@ class ResponsiveLayoutTest {
             checkText(R.id.tvHomeBalance)
         }
         layout(R.layout.fragment_allowance, R.layout.header_allowance).checkText(R.id.btnAddAllowance)
-        layout(R.layout.fragment_expenses, R.layout.header_expenses).checkText(R.id.tvExpenseCount)
+        layout(R.layout.fragment_expenses, R.layout.header_expenses).checkText(R.id.etSearchExpenses)
         layout(R.layout.fragment_reports).apply {
             val row = findViewById<View>(R.id.btnReportPeriod).parent as LinearLayout
             assertEquals(expectedRow, row.orientation)
             checkText(R.id.btnReportMonth)
-            assertTrue(findViewById<View>(R.id.donutChart).width > 0)
+            assertTrue(findViewById<View>(R.id.categoryStrip).width > 0)
         }
     }
 }

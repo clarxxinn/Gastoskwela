@@ -27,7 +27,7 @@ class AdaptiveRow(context: Context, attrs: AttributeSet) : LinearLayout(context,
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
-        val stack = width < 320 * resources.displayMetrics.density * resources.configuration.fontScale
+        val stack = width < 272 * resources.displayMetrics.density * resources.configuration.fontScale
         if (stack != (orientation == VERTICAL)) {
             orientation = if (stack) VERTICAL else HORIZONTAL
             children.forEachIndexed { index, child ->

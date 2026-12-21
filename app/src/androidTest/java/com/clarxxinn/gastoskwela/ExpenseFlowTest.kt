@@ -59,10 +59,10 @@ class ExpenseFlowTest {
                 onView(withId(R.id.etSearchExpenses)).perform(replaceText(marker))
                 onView(withId(R.id.expenseRow))
                     .perform(click())
-                onView(withId(R.id.etExpenseAmount)).perform(replaceText("25.50"))
+                onView(withId(R.id.etAddExpenseAmount)).perform(replaceText("25.50"))
                 scenario.recreate()
-                onView(withId(R.id.etExpenseAmount)).inRoot(isDialog()).check(matches(withText("25.50")))
-                onView(withText("Update")).perform(click())
+                onView(withId(R.id.etAddExpenseAmount)).inRoot(isDialog()).check(matches(withText("25.50")))
+                onView(withId(R.id.btnSaveAddExpense)).inRoot(isDialog()).perform(scrollTo(), click())
                 val updated = runBlocking {
                     withTimeout(5000) {
                         dao.getAllExpenses().first { rows ->

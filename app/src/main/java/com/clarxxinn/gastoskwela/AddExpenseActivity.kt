@@ -2,260 +2,126 @@ package com.clarxxinn.gastoskwela
 
 import android.app.DatePickerDialog
 import android.os.Bundle
+import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
+import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.clarxxinn.gastoskwela.data.Expense
 import com.clarxxinn.gastoskwela.data.GastoskwelaDatabase
 import com.clarxxinn.gastoskwela.utils.ExpenseCategories
 import com.clarxxinn.gastoskwela.utils.MoneyUtils
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
+import com.clarxxinn.gastoskwela.views.CategoryGrid
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class AddExpenseActivity : AppCompatActivity() {
-
-    private var selectedDate = LocalDate.now()
-    private var isSaving = false
-
-    private val categories = ExpenseCategories.choices
-
-    private val paymentMethods = listOf(
-        "Cash", "GCash", "Maya", "Bank Transfer", "Other"
-    )
+    private lateinit var fields: ExpenseFields
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setScreen(R.layout.activity_add_expense)
-
-        selectedDate = savedInstanceState
-            ?.getString("selectedDate")
-            ?.let { LocalDate.parse(it) }
-            ?: LocalDate.now()
-
-        findViewById<android.view.View>(
-            R.id.btnAddExpenseBack
-        ).setOnClickListener {
-            finish()
-        }
-
-        val amount = findViewById<TextInputEditText>(
-            R.id.etAddExpenseAmount
-        )
-
-        val amountLayout = findViewById<TextInputLayout>(
-            R.id.layoutAddExpenseAmount
-        )
-
-        val category = findViewById<AutoCompleteTextView>(
-            R.id.etAddExpenseCategory
-        )
-
-        val categoryLayout = findViewById<TextInputLayout>(
-            R.id.layoutAddExpenseCategory
-        )
-
-        val description = findViewById<TextInputEditText>(
-            R.id.etAddExpenseDescription
-        )
-
-        val descriptionLayout = findViewById<TextInputLayout>(
-            R.id.layoutAddExpenseDescription
-        )
-
-        val descriptionLabel = findViewById<android.widget.TextView>(
-            R.id.tvAddExpenseDescriptionLabel
-        )
-
-        val paymentMethod = findViewById<AutoCompleteTextView>(
-            R.id.etAddExpensePaymentMethod
-        )
-
-        val dateButton = findViewById<MaterialButton>(
-            R.id.btnAddExpenseDate
-        )
-
-        val saveButton = findViewById<MaterialButton>(
-            R.id.btnSaveAddExpense
-        )
-
-        category.setAdapter(
-            ArrayAdapter(
-                this,
-                android.R.layout.simple_dropdown_item_1line,
-                categories
-            )
-        )
-
-        category.setText(categories.first(), false)
-        category.setOnClickListener {
-            category.showDropDown()
-        }
-
-        fun updateDescriptionRequirement() {
-            val required = category.text
-                ?.toString()?.trim() == "Others"
-
-            descriptionLabel.text = if (required) {
-                "Description (Required)"
-            } else {
-                "Description (Optional)"
-            }
-
-            if (!required) {
-                descriptionLayout.error = null
-            }
-        }
-
-        category.doAfterTextChanged {
-            updateDescriptionRequirement()
-        }
-
-        updateDescriptionRequirement()
-
-        paymentMethod.setAdapter(
-            ArrayAdapter(
-                this,
-                android.R.layout.simple_dropdown_item_1line,
-                paymentMethods
-            )
-        )
-
-        paymentMethod.setText(paymentMethods.first(), false)
-        paymentMethod.setOnClickListener {
-            paymentMethod.showDropDown()
-        }
-
-        fun updateDateLabel() {
-            dateButton.text = selectedDate.format(
-                DateTimeFormatter.ofPattern(
-                    "MMM d, yyyy",
-                    Locale.ENGLISH
-                )
-            )
-        }
-
-        updateDateLabel()
-
-        dateButton.setOnClickListener {
-            DatePickerDialog(
-                this,
-                { _, year, month, day ->
-                    selectedDate = LocalDate.of(
-                        year,
-                        month + 1,
-                        day
-                    )
-                    updateDateLabel()
-                },
-                selectedDate.year,
-                selectedDate.monthValue - 1,
-                selectedDate.dayOfMonth
-            ).show()
-        }
-
-        saveButton.setOnClickListener {
-            if (isSaving) return@setOnClickListener
-
-            amountLayout.error = null
-            categoryLayout.error = null
-            descriptionLayout.error = null
-
-            val centavos = MoneyUtils.parseCentavos(
-                amount.text?.toString().orEmpty()
-            )
-
-            val categoryText = category.text
-                ?.toString()?.trim().orEmpty()
-
-            val selectedCategory = categories.firstOrNull {
-                it == categoryText
-            }
-
-            if (centavos == null || centavos <= 0L) {
-                amountLayout.error = "Enter a valid amount"
-                return@setOnClickListener
-            }
-
-            if (selectedCategory == null) {
-                categoryLayout.error = "Select a category"
-                return@setOnClickListener
-            }
-
-            val descriptionText = description.text
-                ?.toString()?.trim().orEmpty()
-
-            if (
-                selectedCategory == "Others" &&
-                descriptionText.isBlank()
-            ) {
-                descriptionLayout.error =
-                    "Description is required for Others"
-
-                description.requestFocus()
-                return@setOnClickListener
-            }
-
-            paymentMethod.error = null
-            val method = paymentMethod.text
-                ?.toString()?.trim().orEmpty()
-
-            if (
-                method.isNotEmpty() &&
-                method !in paymentMethods
-            ) {
-                paymentMethod.error =
-                    "Select a valid payment method"
-
-                return@setOnClickListener
-            }
-
-            isSaving = true
-            saveButton.isEnabled = false
-
+        fields = ExpenseFields(findViewById(android.R.id.content), null, savedInstanceState,
+            intent.getStringExtra(EXTRA_CATEGORY))
+        findViewById<View>(R.id.btnAddExpenseBack).setOnClickListener { finish() }
+        findViewById<View>(R.id.btnSaveAddExpense).setOnClickListener { save ->
+            if (!save.isEnabled) return@setOnClickListener
+            val expense = fields.read() ?: return@setOnClickListener
+            save.isEnabled = false
             lifecycleScope.launch {
                 try {
-                    val expense = Expense(
-                        amountCentavos = centavos,
-                        category = ExpenseCategories.key(selectedCategory),
-                        description = descriptionText,
-                        date = selectedDate.toString(),
-                        paymentMethod = method.ifBlank { "Unspecified" }
-                    )
-
-                    GastoskwelaDatabase.getDatabase(
-                        this@AddExpenseActivity
-                    ).expenseDao().insertExpense(expense)
-
+                    GastoskwelaDatabase.getDatabase(this@AddExpenseActivity).expenseDao().insertExpense(expense)
                     setResult(RESULT_OK)
                     finish()
-
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (_: Exception) {
-                    isSaving = false
-                    saveButton.isEnabled = true
-
-                    Toast.makeText(
-                        this@AddExpenseActivity,
-                        "Unable to save expense.",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    save.isEnabled = true
+                    Toast.makeText(this@AddExpenseActivity, "Unable to save expense.", Toast.LENGTH_LONG).show()
                 }
             }
         }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putString(
-            "selectedDate",
-            selectedDate.toString()
-        )
+        fields.save(outState)
         super.onSaveInstanceState(outState)
+    }
+
+    companion object { const val EXTRA_CATEGORY = "category" }
+}
+
+internal fun TextView.bindDate(initial: LocalDate, onChange: (LocalDate) -> Unit) {
+    var date = initial
+    val format = DateTimeFormatter.ofPattern("MM/dd/yyyy", Locale.US)
+    text = date.format(format)
+    setOnClickListener {
+        DatePickerDialog(context, { _, y, m, d ->
+            date = LocalDate.of(y, m + 1, d)
+            text = date.format(format)
+            onChange(date)
+        }, date.year, date.monthValue - 1, date.dayOfMonth).show()
+    }
+}
+
+internal fun EditText.positiveAmount(): Long? = MoneyUtils.parseCentavos(text.toString()).also {
+    error = if (it == null) "Enter a valid positive amount" else null
+}
+
+/** A single form for both entry points. Android restores text fields; save the picker state separately. */
+internal class ExpenseFields(root: View, private val original: Expense?, state: Bundle?, initial: String? = null) {
+    private val amount = root.findViewById<EditText>(R.id.etAddExpenseAmount)
+    private val grid = root.findViewById<CategoryGrid>(R.id.categories)
+    private val description = root.findViewById<EditText>(R.id.etAddExpenseDescription)
+    private val notes = root.findViewById<EditText>(R.id.etNotes)
+    private val payment = root.findViewById<AutoCompleteTextView>(R.id.etAddExpensePaymentMethod)
+    private val methods = listOf("Cash", "GCash", "Maya", "Bank Transfer", "Other")
+    private var date = runCatching { LocalDate.parse(state?.getString("date") ?: original?.date) }
+        .getOrDefault(LocalDate.now())
+
+    init {
+        root.findViewById<TextView>(R.id.btnAddExpenseDate).bindDate(date) { date = it }
+        grid.category = state?.getString("category") ?: original?.category
+            ?: initial?.takeIf { it in ExpenseCategories.choices } ?: ExpenseCategories.choices.first()
+        grid.onPick = { description.error = null }
+        payment.keyListener = null
+        payment.setAdapter(ArrayAdapter(root.context, android.R.layout.simple_dropdown_item_1line, methods))
+        payment.setText(state?.getString("method") ?: original?.paymentMethod ?: methods.first(), false)
+        payment.setOnClickListener { payment.showDropDown() }
+        if (original != null) {
+            amount.setText(BigDecimal.valueOf(original.amountCentavos, 2).toPlainString())
+            description.setText(original.description)
+            notes.setText(original.notes)
+        }
+    }
+
+    fun save(state: Bundle) {
+        state.putString("date", date.toString())
+        state.putString("category", grid.category)
+        state.putString("method", payment.text.toString())
+    }
+
+    fun read(): Expense? {
+        val cents = amount.positiveAmount() ?: return null
+        val title = description.text.toString().trim()
+        if (grid.category == "Others" && title.isEmpty()) {
+            description.error = "Description is required for Others"
+            description.requestFocus()
+            return null
+        }
+        val method = payment.text.toString().trim()
+        if (method !in methods && method != original?.paymentMethod) {
+            payment.error = "Select a valid payment method"
+            return null
+        }
+        return Expense(original?.id ?: 0, cents, ExpenseCategories.key(grid.category), title,
+            date.toString(), notes.text.toString().trim(), method)
     }
 }

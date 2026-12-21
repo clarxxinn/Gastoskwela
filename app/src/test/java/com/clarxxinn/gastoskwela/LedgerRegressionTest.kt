@@ -86,7 +86,7 @@ class LedgerRegressionTest {
     }
 
     @Test
-    fun searchKeepsMonthOrderAndScheduledBadgesWithoutReorderingTies() {
+    fun searchKeepsDayOrderAndScheduledBadgesWithoutReorderingTies() {
         val rows = listOf(
             lunch.copy(id = 3, date = end.toString()), lunch.copy(id = 2), lunch,
             lunch.copy(id = 4, date = start.minusDays(1).toString())
@@ -96,7 +96,7 @@ class LedgerRegressionTest {
         val purchases = results.rows.filterIsInstance<TransactionRow.Purchase>()
         assertEquals(rows, purchases.map { it.expense })
         assertEquals(listOf(true, false, false, false), purchases.map { it.scheduled })
-        assertEquals(listOf("February 2028", "January 2028"),
+        assertEquals(listOf("Feb 29", "Today", "Jan 31"),
             results.rows.filterIsInstance<TransactionRow.Heading>().map { it.title })
         assertTrue(ExpenseSearch("not present").results(rows, today).rows.isEmpty())
     }

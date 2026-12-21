@@ -1,365 +1,298 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<ScrollView xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <ImageButton
-        android:id="@+id/btnSetupBack"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="14dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/back"
-        android:padding="12dp"
-        android:src="@drawable/ic_setup_back"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <ScrollView
-        android:id="@+id/setupScroll"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:fillViewport="true"
-        android:clipToPadding="false"
-        android:scrollbars="none"
-        app:layout_constraintTop_toBottomOf="@id/btnSetupBack"
-        app:layout_constraintBottom_toTopOf="@id/btnSetupNext"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:id="@+id/setupScroll">
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:paddingHorizontal="@dimen/screen_gutter"
+      android:paddingTop="8dp"
+      android:paddingBottom="18dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:id="@+id/setupFrequencySection">
+      <TextView style="@style/ClubTitle"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:gravity="center_vertical"
+          android:minHeight="45dp"
+          android:layout_marginBottom="14dp"
+          android:text="@string/setup_title" />
+      <TextView style="@style/ClubBody"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:textColor="@color/text_secondary"
+          android:layout_marginBottom="17dp"
+          android:text="@string/setup_subtitle" />
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:gravity="center_vertical"
+          android:minHeight="80dp"
+          android:padding="16dp"
+          android:background="@drawable/bg_choice"
+          android:focusable="true"
+          android:layout_marginTop="0dp"
+          android:id="@+id/cardDaily">
+        <ImageView android:contentDescription="@null"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@drawable/ic_sun"
+            android:padding="10dp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginHorizontal="13dp"
+            android:layout_weight="1">
+          <TextView style="@style/ClubEntry"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:text="@string/daily_allowance" />
+          <TextView style="@style/ClubSub"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="4dp"
+              android:text="@string/daily_example" />
+        </LinearLayout>
+        <ImageView android:contentDescription="@null"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_circle"
+            app:tint="@color/link" />
+      </LinearLayout>
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:gravity="center_vertical"
+          android:minHeight="80dp"
+          android:padding="16dp"
+          android:background="@drawable/bg_choice"
+          android:focusable="true"
+          android:layout_marginTop="@dimen/form_spacing"
+          android:id="@+id/cardWeekly">
+        <ImageView android:contentDescription="@null"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@drawable/ic_calendar_days"
+            android:padding="10dp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginHorizontal="13dp"
+            android:layout_weight="1">
+          <TextView style="@style/ClubEntry"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:text="@string/weekly_allowance" />
+          <TextView style="@style/ClubSub"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="4dp"
+              android:text="@string/weekly_example" />
+        </LinearLayout>
+        <ImageView android:contentDescription="@null"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_circle"
+            app:tint="@color/link" />
+      </LinearLayout>
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:gravity="center_vertical"
+          android:minHeight="80dp"
+          android:padding="16dp"
+          android:background="@drawable/bg_choice"
+          android:focusable="true"
+          android:layout_marginTop="@dimen/form_spacing"
+          android:id="@+id/cardMonthly">
+        <ImageView android:contentDescription="@null"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@drawable/ic_calendar_range"
+            android:padding="10dp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginHorizontal="13dp"
+            android:layout_weight="1">
+          <TextView style="@style/ClubEntry"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:text="@string/monthly_allowance" />
+          <TextView style="@style/ClubSub"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="4dp"
+              android:text="@string/monthly_example" />
+        </LinearLayout>
+        <ImageView android:contentDescription="@null"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_circle"
+            app:tint="@color/link" />
+      </LinearLayout>
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:gravity="center_vertical"
+          android:minHeight="80dp"
+          android:padding="16dp"
+          android:background="@drawable/bg_choice"
+          android:focusable="true"
+          android:layout_marginTop="@dimen/form_spacing"
+          android:id="@+id/cardCustom">
+        <ImageView android:contentDescription="@null"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@drawable/ic_pencil"
+            android:padding="10dp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginHorizontal="13dp"
+            android:layout_weight="1">
+          <TextView style="@style/ClubEntry"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:text="@string/custom_allowance" />
+          <TextView style="@style/ClubSub"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="4dp"
+              android:text="@string/custom_example" />
+        </LinearLayout>
+        <ImageView android:contentDescription="@null"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_circle"
+            app:tint="@color/link" />
+      </LinearLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:id="@+id/setupDetailsSection">
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:gravity="center_vertical"
+          android:minHeight="45dp"
+          android:layout_marginBottom="14dp">
+        <TextView style="@style/ClubHeading"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/allowance_details" />
+        <ImageButton
+            android:layout_width="41dp"
+            android:layout_height="41dp"
+            android:background="@drawable/bg_close"
+            android:src="@drawable/ic_x"
+            android:contentDescription="@string/close"
+            android:id="@+id/btnSetupBack" />
+      </LinearLayout>
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="vertical"
+          android:background="@drawable/bg_amount"
+          android:padding="14dp">
+        <TextView style="@style/ClubLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/link"
+          android:text="@string/amount" />
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="26dp"
-            android:paddingTop="16dp"
-            android:paddingEnd="26dp"
-            android:paddingBottom="20dp">
-
-            <TextView
-                android:id="@+id/tvSetupTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/poppins_bold"
-                android:includeFontPadding="false"
-                android:text="@string/setup_title"
-                android:textColor="#15182C"
-                android:textSize="23sp" />
-
-            <TextView
-                android:id="@+id/tvSetupSubtitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:fontFamily="@font/poppins_regular"
-                android:text="@string/setup_subtitle"
-                android:textColor="#727B99"
-                android:textSize="13sp" />
-
-            <!-- STEP 1: Allowance frequency -->
-            <LinearLayout
-                android:id="@+id/setupFrequencySection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:id="@+id/cardDaily"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="70dp"
-                    android:background="@drawable/bg_setup_card_selected"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <ImageView
-                        android:id="@+id/iconDaily"
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:contentDescription="@string/daily_icon"
-                        android:src="@drawable/ic_setup_calendar" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/poppins_bold"
-                            android:includeFontPadding="false"
-                            android:text="@string/daily_allowance"
-                            android:textColor="#15182C"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="@font/poppins_regular"
-                            android:includeFontPadding="false"
-                            android:text="@string/daily_example"
-                            android:textColor="#8189A4"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/cardWeekly"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="70dp"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_setup_card_unselected"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:contentDescription="@string/weekly_icon"
-                        android:src="@drawable/ic_setup_calendar" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/poppins_bold"
-                            android:includeFontPadding="false"
-                            android:text="@string/weekly_allowance"
-                            android:textColor="#15182C"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="@font/poppins_regular"
-                            android:includeFontPadding="false"
-                            android:text="@string/weekly_example"
-                            android:textColor="#8189A4"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/cardMonthly"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="70dp"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_setup_card_unselected"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:contentDescription="@string/monthly_icon"
-                        android:src="@drawable/ic_setup_calendar" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/poppins_bold"
-                            android:includeFontPadding="false"
-                            android:text="@string/monthly_allowance"
-                            android:textColor="#15182C"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="@font/poppins_regular"
-                            android:includeFontPadding="false"
-                            android:text="@string/monthly_example"
-                            android:textColor="#8189A4"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/cardCustom"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="70dp"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_setup_card_unselected"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:contentDescription="@string/custom_icon"
-                        android:src="@drawable/ic_setup_calendar" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/poppins_bold"
-                            android:includeFontPadding="false"
-                            android:text="@string/custom_allowance"
-                            android:textColor="#15182C"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="@font/poppins_regular"
-                            android:includeFontPadding="false"
-                            android:text="@string/custom_example"
-                            android:textColor="#8189A4"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- STEP 2: Custom / Irregular details -->
-            <LinearLayout
-                android:id="@+id/setupDetailsSection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/tvSetupFrequency"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/poppins_regular"
-                    android:text="@string/custom_selected"
-                    android:textColor="#727B99"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="8dp"
-                    android:fontFamily="@font/poppins_bold"
-                    android:text="@string/allowance_amount"
-                    android:textColor="#15182C"
-                    android:textSize="14sp" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/layoutSetupAmount"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:boxStrokeColor="#6545F5"
-                    app:hintEnabled="false">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etSetupAmount"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_regular"
-                        android:hint="@string/allowance_amount_hint"
-                        android:inputType="numberDecimal"
-                        android:singleLine="true"
-                        android:textColor="#15182C"
-                        android:textColorHint="#9299AB"
-                        android:textSize="16sp" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
-                    android:layout_marginBottom="8dp"
-                    android:fontFamily="@font/poppins_bold"
-                    android:text="@string/allowance_source"
-                    android:textColor="#15182C"
-                    android:textSize="14sp" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/layoutSetupSource"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:boxStrokeColor="#6545F5"
-                    app:hintEnabled="false">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etSetupSource"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_regular"
-                        android:hint="@string/allowance_source_hint"
-                        android:inputType="textCapSentences"
-                        android:singleLine="true"
-                        android:textColor="#15182C"
-                        android:textColorHint="#9299AB"
-                        android:textSize="16sp" />
-                </com.google.android.material.textfield.TextInputLayout>
-            </LinearLayout>
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="5dp">
+          <Space
+              android:layout_width="0dp"
+              android:layout_height="wrap_content"
+              android:layout_weight="1" />
+          <TextView style="@style/ClubMoney"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:textSize="32sp"
+              android:textColor="@color/link"
+              android:text="@string/peso" />
+          <EditText android:importantForAutofill="no" style="@style/ClubAmount"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:background="@null"
+              android:inputType="numberDecimal"
+              android:singleLine="true"
+              android:minHeight="48dp"
+              android:textColor="@color/link"
+              android:textColorHint="@color/amount_hint"
+              android:hint="@string/amount_hint"
+              android:maxWidth="220dp"
+              android:paddingHorizontal="4dp"
+              android:id="@+id/etSetupAmount" />
+          <Space
+              android:layout_width="0dp"
+              android:layout_height="wrap_content"
+              android:layout_weight="1" />
         </LinearLayout>
-    </ScrollView>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnSetupNext"
-        android:layout_width="0dp"
+      </LinearLayout>
+      <TextView style="@style/ClubLabel"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="@dimen/form_spacing"
+          android:layout_marginBottom="6dp"
+          android:text="@string/source" />
+      <EditText android:importantForAutofill="no" style="@style/ClubInput"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:hint="@string/allowance_source_hint"
+          android:inputType="textCapSentences"
+          android:id="@+id/etSetupSource" />
+      <TextView style="@style/ClubLabel"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="@dimen/form_spacing"
+          android:layout_marginBottom="6dp"
+          android:labelFor="@+id/btnSetupDate"
+          android:text="@string/date" />
+      <TextView style="@style/ClubInput"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          app:drawableEndCompat="@drawable/ic_calendar"
+          android:textSize="14sp"
+          android:text="@string/select_date"
+          android:focusable="true"
+          android:id="@+id/btnSetupDate" />
+    </LinearLayout>
+    <com.google.android.material.button.MaterialButton style="@style/ClubSubmit"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="56dp"
-        android:layout_marginStart="26dp"
-        android:layout_marginEnd="26dp"
-        android:layout_marginBottom="12dp"
-        android:fontFamily="@font/poppins_bold"
-        android:text="@string/next"
-        android:textAllCaps="false"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp"
-        app:backgroundTint="#6545F5"
-        app:cornerRadius="12dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:text="@string/save_allowance"
+        android:layout_marginTop="@dimen/form_spacing"
+        android:id="@+id/btnSetupNext" />
+    <androidx.appcompat.widget.AppCompatButton style="@style/ClubLink"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/skip_setup"
+        android:id="@+id/skipSetup" />
+  </LinearLayout>
+</ScrollView>

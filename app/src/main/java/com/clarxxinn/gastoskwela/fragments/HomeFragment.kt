@@ -2,12 +2,12 @@ package com.clarxxinn.gastoskwela.fragments
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
-import android.widget.ImageView
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -15,15 +15,13 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.clarxxinn.gastoskwela.AddExpenseActivity
 import com.clarxxinn.gastoskwela.MainActivity
 import com.clarxxinn.gastoskwela.R
-import com.clarxxinn.gastoskwela.data.Expense
 import com.clarxxinn.gastoskwela.data.GastoskwelaDatabase
-import com.clarxxinn.gastoskwela.utils.ExpenseCategories
 import com.clarxxinn.gastoskwela.utils.FinanceCalculator
 import com.clarxxinn.gastoskwela.utils.FinanceSummary
-import com.clarxxinn.gastoskwela.utils.MoneyUtils
 import com.clarxxinn.gastoskwela.utils.calendarDay
+import com.clarxxinn.gastoskwela.views.CategoryGrid
+import com.clarxxinn.gastoskwela.views.dp
 import java.math.BigInteger
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -32,246 +30,91 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
+    private val editor = RecordEditor(this)
 
-    private val database by lazy {
-        GastoskwelaDatabase.getDatabase(requireContext())
-    }
-
-    override fun onViewCreated(
-        view: View,
-        savedInstanceState: Bundle?
-    ) {
-        super.onViewCreated(view, savedInstanceState)
-
-        setupNavigation(view)
-
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val host = requireActivity() as MainActivity
+        val db = GastoskwelaDatabase.getDatabase(host)
+        editor.attach(savedInstanceState)
+        fun add(category: String? = null) {
+            startActivity(Intent(host, AddExpenseActivity::class.java).putExtra(AddExpenseActivity.EXTRA_CATEGORY, category))
+        }
+        view.findViewById<View>(R.id.btnHomeExpenses).setOnClickListener { add() }
+        view.findViewById<CategoryGrid>(R.id.quickAdd).onPick = { add(it) }
+        view.findViewById<View>(R.id.btnHomeAllowance).setOnClickListener {
+            parentFragmentManager.setFragmentResult(AllowanceFragment.ADD_REQUEST, Bundle())
+            host.selectTab(R.id.nav_allowance)
+        }
+        view.findViewById<View>(R.id.btnHomeReports).setOnClickListener { host.selectTab(R.id.nav_reports) }
+        view.findViewById<View>(R.id.btnSeeAllExpenses).setOnClickListener { host.selectTab(R.id.nav_expenses) }
+        val recent = view.findViewById<LinearLayout>(R.id.recentList)
         viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(
-                Lifecycle.State.STARTED
-            ) {
-                combine(
-                    database.allowanceDao().getAllAllowances(),
-                    database.expenseDao().getAllExpenses(),
-                    requireContext().calendarDay()
-                ) { allowances, expenses, today ->
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(db.allowanceDao().getAllAllowances(), db.expenseDao().getAllExpenses(), host.calendarDay()) {
+                    allowances, expenses, today ->
                     val posted = expenses.filter { FinanceCalculator.isPosted(it.date, today) }
-                    val date = today.toString()
-                    DashboardData(
-                        today,
-                        FinanceCalculator.calculate(
-                            allowances.filter { FinanceCalculator.isPosted(it.date, today) }, posted
-                        ),
-                        posted.filter { it.date == date }.sumOf { it.amountCentavos.toBigInteger() },
-                        posted.take(5)
-                    )
-                }.flowOn(Dispatchers.Default).collect { data ->
-                    updateDashboard(view, data)
+                    val summary = FinanceCalculator.calculate(allowances.filter {
+                        FinanceCalculator.isPosted(it.date, today)
+                    }, posted)
+                    val spent = posted.filter { it.date == today.toString() }.sumOf { it.amountCentavos.toBigInteger() }
+                    Triple(today, summary, spent) to posted
+                }.flowOn(Dispatchers.Default).collect { (data, posted) ->
+                    val (today, summary, spent) = data
+                    view.findViewById<TextView>(R.id.tvHomeDate).text =
+                        today.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH))
+                    fun render() {
+                        val hidden = host.amountsHidden
+                        view.bindBalance(summary, hidden)
+                        view.findViewById<TextView>(R.id.todaySpent).text = money(spent, hidden)
+                        recent.removeAllViews()
+                        if (posted.isEmpty()) recent.addView(TextView(host).apply {
+                            setTextAppearance(R.style.ClubSub)
+                            setText(R.string.home_expense_prompt)
+                            gravity = Gravity.CENTER
+                            setPadding(0, dp(22), 0, dp(22))
+                        })
+                        posted.take(3).forEachIndexed { index, expense ->
+                            if (index > 0) recent.divider()
+                            val row = layoutInflater.inflate(R.layout.item_expense, recent, false)
+                            row.bindTransaction(TransactionRow.Purchase(expense), hidden)
+                            row.setOnClickListener { editor.openExpense(expense) }
+                            recent.addView(row)
+                        }
+                    }
+                    render()
+                    view.findViewById<View>(R.id.eye).setOnClickListener {
+                        host.amountsHidden = !host.amountsHidden
+                        render()
+                    }
+                    editor.restore(posted)
                 }
             }
         }
     }
 
-    private fun setupNavigation(view: View) {
-        view.findViewById<View>(
-            R.id.btnHomeExpenses
-        ).setOnClickListener {
-            startActivity(Intent(requireContext(), AddExpenseActivity::class.java))
-        }
-
-        view.findViewById<View>(
-            R.id.btnHomeAllowance
-        ).setOnClickListener {
-            parentFragmentManager.setFragmentResult(AllowanceFragment.ADD_REQUEST, Bundle())
-            openTab(R.id.nav_allowance)
-        }
-
-        view.findViewById<View>(
-            R.id.btnHomeReports
-        ).setOnClickListener {
-            openTab(R.id.nav_reports)
-        }
-
-        view.findViewById<View>(
-            R.id.btnSeeAllExpenses
-        ).setOnClickListener {
-            openTab(R.id.nav_expenses)
-        }
+    override fun onSaveInstanceState(outState: Bundle) {
+        editor.save(outState)
+        super.onSaveInstanceState(outState)
     }
+}
 
-    private fun openTab(tabId: Int) {
-        (requireActivity() as MainActivity).selectTab(tabId)
+internal fun LinearLayout.divider() {
+    addView(View(context).apply { setBackgroundResource(R.color.line) }, LinearLayout.LayoutParams(-1, dp(1)))
+}
+
+internal fun View.bindBalance(summary: FinanceSummary, hidden: Boolean) {
+    val available = summary.remainingBalanceCentavos
+    val received = summary.totalAllowanceCentavos
+    val pct = if (received.signum() <= 0) 0 else
+        ((available.max(BigInteger.ZERO) * 100.toBigInteger()) / received).toInt().coerceIn(0, 100)
+    findViewById<ImageButton>(R.id.eye).apply {
+        setImageResource(if (hidden) R.drawable.ic_eye_off else R.drawable.ic_eye)
+        contentDescription = context.getString(if (hidden) R.string.show else R.string.hide)
     }
-
-    private data class DashboardData(
-        val today: LocalDate,
-        val summary: FinanceSummary,
-        val spentToday: BigInteger,
-        val recent: List<Expense>
-    )
-
-    private fun updateDashboard(view: View, data: DashboardData) {
-        view.findViewById<TextView>(R.id.tvHomeDate).text =
-            data.today.format(DateTimeFormatter.ofPattern("'Today,' MMM d, yyyy", Locale.ENGLISH))
-        val totalAllowance = data.summary.totalAllowanceCentavos
-        val totalExpenses = data.summary.totalSpentCentavos
-        val remaining = data.summary.remainingBalanceCentavos
-
-        val balanceView = view.findViewById<TextView>(
-            R.id.tvHomeBalance
-        )
-
-        balanceView.text = MoneyUtils.format(remaining)
-
-        balanceView.setTextColor(
-            ContextCompat.getColor(
-                requireContext(),
-                android.R.color.white
-            )
-        )
-
-        view.findViewById<TextView>(
-            R.id.tvHomeAllowance
-        ).text = MoneyUtils.format(totalAllowance)
-
-        view.findViewById<TextView>(
-            R.id.tvHomeExpenses
-        ).text = MoneyUtils.format(data.spentToday)
-
-        updateBudgetProgress(
-            view = view,
-            allowance = totalAllowance,
-            spending = totalExpenses
-        )
-
-        updateRecentExpenses(
-            view = view,
-            recent = data.recent,
-            today = data.today.toString()
-        )
-    }
-
-    private fun updateBudgetProgress(
-        view: View,
-        allowance: BigInteger,
-        spending: BigInteger
-    ) {
-        val percentageView = view.findViewById<TextView>(
-            R.id.tvHomeBudgetPercentage
-        )
-
-        val insightView = view.findViewById<TextView>(
-            R.id.tvHomeBudgetInsight
-        )
-
-        val progressBar = view.findViewById<ProgressBar>(
-            R.id.progressHomeBudget
-        )
-
-        if (allowance <= BigInteger.ZERO) {
-            percentageView.text = getString(R.string.zero_percent)
-            progressBar.progress = 0
-
-            insightView.text = if (spending > BigInteger.ZERO) {
-                "Over Budget! Add allowance to cover your spending."
-            } else {
-                "Add an allowance to start tracking your budget."
-            }
-
-            return
-        }
-
-        val remaining = allowance - spending
-
-        val remainingPercent =
-            remaining.toDouble() / allowance.toDouble() * 100.0
-
-        val displayPercent = remainingPercent
-            .coerceIn(0.0, 100.0)
-            .toInt()
-
-        progressBar.progress = displayPercent
-        percentageView.text = getString(R.string.percentage, displayPercent)
-
-        insightView.text = when {
-            remaining < BigInteger.ZERO ->
-                "Over Budget! You've exceeded your allowance."
-
-            remaining == BigInteger.ZERO ->
-                "You've used all your available allowance."
-
-            remainingPercent <= 20.0 ->
-                "Budget alert! Your allowance is running low."
-
-            remainingPercent == 50.0 ->
-                "You’ve used half your allowance."
-
-            remainingPercent < 50.0 ->
-                "You've used more than half your allowance."
-
-            else ->
-                "You're doing great! Keep tracking your gastos."
-        }
-    }
-
-    private fun updateRecentExpenses(view: View, recent: List<Expense>, today: String) {
-        val container = view.findViewById<LinearLayout>(
-            R.id.homeTransactionsContainer
-        )
-
-        val emptyView = view.findViewById<TextView>(
-            R.id.tvHomeEmptyTransactions
-        )
-
-        container.removeAllViews()
-
-        emptyView.visibility =
-            if (recent.isEmpty()) View.VISIBLE else View.GONE
-
-        emptyView.text =
-            getString(R.string.home_expense_prompt)
-
-        recent.forEach { expense ->
-            val itemView = layoutInflater.inflate(
-                R.layout.item_home_transaction,
-                container,
-                false
-            )
-
-            val iconView = itemView.findViewById<ImageView>(
-                R.id.ivTransactionIcon
-            )
-
-            iconView.setImageResource(
-                ExpenseCategories.icon(expense.category)
-            )
-
-            itemView.findViewById<TextView>(
-                R.id.tvTransactionTitle
-            ).text = ExpenseCategories.label(expense.category)
-
-            itemView.findViewById<TextView>(
-                R.id.tvTransactionDetails
-            ).text = if (expense.date == today) {
-                "Today"
-            } else {
-                expense.date
-            }
-
-            val amountView = itemView.findViewById<TextView>(
-                R.id.tvTransactionAmount
-            )
-
-            amountView.text =
-                getString(R.string.negative_money, MoneyUtils.format(expense.amountCentavos))
-
-            amountView.setTextColor(
-                ContextCompat.getColor(
-                    requireContext(),
-                    R.color.expense_red
-                )
-            )
-
-            container.addView(itemView)
-        }
-    }
+    findViewById<TextView>(R.id.tvHomeBalance).text = money(available, hidden)
+    findViewById<ProgressBar>(R.id.budget).progress = pct
+    val remaining = if (available.signum() < 0) context.getString(R.string.over_budget)
+        else context.getString(R.string.left, pct)
+    val total = money(received, hidden).removeSuffix(".00")
+    findViewById<TextView>(R.id.balanceFoot).text = context.getString(R.string.balance_foot, remaining, total)
 }

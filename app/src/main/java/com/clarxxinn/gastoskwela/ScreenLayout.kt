@@ -11,14 +11,18 @@ import androidx.core.view.WindowInsetsCompat
 
 /** Keep the background edge-to-edge and apply each inset only once, including on the bottom nav. */
 internal fun AppCompatActivity.setScreen(@LayoutRes layout: Int) {
-    val bars = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK)
+    val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
     enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
     setContentView(layout)
 
     val root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+    root.applyScreenInsets()
+}
+
+internal fun android.view.View.applyScreenInsets() {
     val config = resources.configuration
     val gutter = ((config.screenWidthDp - 720).coerceAtLeast(0) * resources.displayMetrics.density / 2).toInt()
-    ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+    ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
         val safe = insets.getInsets(
             WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
                 WindowInsetsCompat.Type.ime()

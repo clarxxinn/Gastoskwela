@@ -8,18 +8,24 @@ object ExpenseCategories {
     private val active = listOf(
         Category("Food", "Pagkain", R.drawable.ic_expense_food),
         Category("Transportation", "Pamasahe", R.drawable.ic_expense_transport),
-        Category("Subscriptions", "Subscriptions", R.drawable.ic_expense_subscriptions),
-        Category("Groceries", "Groceries", R.drawable.ic_expense_groceries),
-        Category("Load/Internet", "Load/Data", R.drawable.ic_expense_load),
-        Category("Others", "Others", R.drawable.ic_expense_misc, "Miscellaneous", ""),
-    )
-    private val legacy = listOf(
         Category("School Supplies", "School Supplies", R.drawable.ic_expense_supplies, "School"),
-        Category("Projects", "Projects", R.drawable.ic_expense_projects)
+        Category("Load/Internet", "Load/Data", R.drawable.ic_expense_load, "Load"),
+        Category("Groceries", "Groceries", R.drawable.ic_expense_groceries),
+        Category("Projects", "Projects", R.drawable.ic_expense_projects),
+        Category("Subscriptions", "Subscriptions", R.drawable.ic_expense_subscriptions, "Subs"),
+        Category("Others", "Others", R.drawable.ic_expense_misc, "Miscellaneous", "")
     )
+
+    fun shortLabel(value: String) = when (key(value)) {
+        "School Supplies" -> "School"
+        "Load/Internet" -> "Load"
+        "Subscriptions" -> "Subs"
+        else -> label(value)
+    }
+
     val choices = active.map { it.label }
     private val lookup = buildMap {
-        (active + legacy).forEach { category ->
+        active.forEach { category ->
             (listOf(category.key, category.label) + category.aliases).forEach {
                 put(it.lowercase(), category)
             }

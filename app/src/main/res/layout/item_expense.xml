@@ -1,85 +1,42 @@
-<?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="20dp"
-    android:layout_marginEnd="20dp"
-    android:layout_marginBottom="5dp"
-    app:cardBackgroundColor="#FFFFFF"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="0dp"
-    app:strokeColor="#F0F2FA"
-    app:strokeWidth="1dp">
-
-    <LinearLayout
-        android:id="@+id/expenseRow"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:minHeight="60dp"
+    android:paddingVertical="9dp"
+    android:foreground="?attr/selectableItemBackground"
+    android:id="@+id/expenseRow">
+  <ImageView android:contentDescription="@null"
+      android:layout_width="40dp"
+      android:layout_height="40dp"
+      android:src="@drawable/ic_expense_food"
+      android:padding="10dp"
+      android:id="@+id/ivExpenseIcon" />
+  <LinearLayout
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:layout_weight="1"
+      android:layout_marginHorizontal="11dp">
+    <TextView style="@style/ClubEntry"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="64dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp"
-        android:paddingTop="9dp"
-        android:paddingBottom="9dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:background="?attr/selectableItemBackground">
-
-        <ImageView
-            android:id="@+id/ivExpenseIcon"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@drawable/ic_expense_misc"
-            android:scaleType="fitCenter"
-            android:contentDescription="@string/category_icon" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="11dp"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvExpenseCategory"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="#1F2937"
-                android:textSize="12sp"
-                android:fontFamily="@font/poppins_semibold"
-                android:singleLine="true"
-                android:ellipsize="end" />
-
-            <TextView
-                android:id="@+id/tvExpenseDate"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="#929AB2"
-                android:textSize="11sp"
-                android:fontFamily="@font/poppins_regular" />
-
-            <TextView
-                android:id="@+id/tvExpenseNotes"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:visibility="gone"
-                android:textSize="11sp"
-                android:textColor="#929AB2" />
-
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvExpenseAmount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:textColor="#EF4444"
-            android:textSize="12sp"
-            android:fontFamily="@font/poppins_bold" />
-
-    </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:id="@+id/tvExpenseCategory" />
+    <TextView style="@style/ClubSub"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:textSize="11.5sp"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:id="@+id/tvExpenseDate" />
+  </LinearLayout>
+  <TextView style="@style/ClubEntry"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:maxWidth="145dp"
+      android:id="@+id/tvExpenseAmount" />
+</LinearLayout>

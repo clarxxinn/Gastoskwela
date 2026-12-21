@@ -1,10 +1,18 @@
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingStart="20dp"
-    android:paddingEnd="20dp"
-    android:paddingTop="15dp"
-    android:paddingBottom="11dp"
-    android:textSize="13sp"
-    android:textColor="#555C76"
-    android:fontFamily="@font/poppins_medium" />
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingTop="13dp"
+    android:paddingBottom="8dp">
+  <TextView style="@style/ClubLabel" android:textSize="12sp" android:textColor="@color/text_secondary"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:id="@+id/headingDate" />
+  <TextView style="@style/ClubLabel" android:textSize="12sp" android:textColor="@color/text_secondary"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:maxWidth="180dp"
+      android:id="@+id/headingTotal" />
+</LinearLayout>

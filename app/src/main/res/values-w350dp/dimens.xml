@@ -1,0 +1,5 @@
+<resources>
+    <dimen name="screen_gutter">17dp</dimen>
+    <dimen name="action_text">13sp</dimen>
+    <dimen name="nav_text">11sp</dimen>
+</resources>

@@ -18,6 +18,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var bottomNavigation: BottomNavigationView
 
     private var currentTabId = R.id.nav_home
+    internal var amountsHidden = false
 
     companion object {
         private const val KEY_SELECTED_TAB = "selected_tab"
@@ -43,6 +44,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         setScreen(R.layout.activity_main)
+        amountsHidden = savedInstanceState?.getBoolean("hidden") ?: false
 
         bottomNavigation = findViewById(
             R.id.bottomNavigation
@@ -99,10 +101,20 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private var expenseFilter: String? = null
+
+    fun openExpenses(key: String) {
+        expenseFilter = key
+        selectTab(R.id.nav_expenses)
+        expenseFilter = null
+    }
+
     private fun createFragment(itemId: Int): Fragment? {
         return when (itemId) {
             R.id.nav_home -> HomeFragment()
-            R.id.nav_expenses -> ExpensesFragment()
+            R.id.nav_expenses -> ExpensesFragment().apply {
+                arguments = Bundle().apply { putString("category", expenseFilter) }
+            }
             R.id.nav_allowance -> AllowanceFragment()
             R.id.nav_reports -> ReportsFragment()
             else -> null
@@ -118,6 +130,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("hidden", amountsHidden)
         outState.putInt(
             KEY_SELECTED_TAB,
             currentTabId

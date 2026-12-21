@@ -1,10 +1,14 @@
 package com.clarxxinn.gastoskwela.fragments
 
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.view.children
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -14,18 +18,19 @@ import com.clarxxinn.gastoskwela.data.Allowance
 import com.clarxxinn.gastoskwela.data.Expense
 import com.clarxxinn.gastoskwela.utils.ExpenseCategories
 import com.clarxxinn.gastoskwela.utils.MoneyUtils
+import com.clarxxinn.gastoskwela.views.badge
+import com.clarxxinn.gastoskwela.views.dp
 import java.math.BigInteger
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 internal sealed interface TransactionRow {
-    data class Heading(val title: String, val total: BigInteger? = null) : TransactionRow
+    data class Heading(val title: String, val total: BigInteger = BigInteger.ZERO) : TransactionRow
     data class Income(val allowance: Allowance, val scheduled: Boolean) : TransactionRow
     data class Purchase(
         val expense: Expense,
-        val scheduled: Boolean = false,
-        val history: Boolean = false
+        val scheduled: Boolean = false
     ) : TransactionRow
 }
 
@@ -56,83 +61,118 @@ internal class TransactionAdapter(
     private val edit: (TransactionRow) -> Unit,
     private val delete: (TransactionRow) -> Unit
 ) : ListAdapter<TransactionRow, RecyclerView.ViewHolder>(RowDiff) {
-    private val dateFormat = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH)
+    var hidden = false
+        set(value) {
+            if (value == field) return
+            field = value
+            notifyItemRangeChanged(0, itemCount)
+        }
 
     fun attach(list: RecyclerView, header: View) {
         list.adapter = ConcatAdapter(HeaderAdapter(header), this)
+        list.addItemDecoration(GroupPanels(list))
     }
 
-    override fun getItemViewType(position: Int) = when (getItem(position)) {
-        is TransactionRow.Heading -> R.layout.item_transaction_heading
-        else -> R.layout.item_expense
-    }
+    override fun getItemViewType(position: Int) =
+        if (getItem(position) is TransactionRow.Heading) R.layout.item_transaction_heading else R.layout.item_expense
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(viewType, parent, false)
-        return if (view is TextView) HeadingHolder(view) else RecordHolder(view)
+        if (viewType == R.layout.item_expense) {
+            view.setPadding(view.dp(13), view.paddingTop, view.dp(13), view.paddingBottom)
+        }
+        return object : RecyclerView.ViewHolder(view) {}
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        when (val row = getItem(position)) {
-            is TransactionRow.Heading -> (holder as HeadingHolder).bind(row)
-            is TransactionRow.Income -> (holder as RecordHolder).bind(row)
-            is TransactionRow.Purchase -> (holder as RecordHolder).bind(row)
+        val row = getItem(position)
+        val view = holder.itemView
+        if (row is TransactionRow.Heading) {
+            view.findViewById<TextView>(R.id.headingDate).text = row.title
+            view.findViewById<TextView>(R.id.headingTotal).text = money(row.total, hidden)
+        } else {
+            view.bindTransaction(row, hidden)
+            view.setOnClickListener { edit(row) }
+            view.setOnLongClickListener { delete(row); true }
         }
     }
 
-    private class HeadingHolder(val title: TextView) : RecyclerView.ViewHolder(title) {
-        fun bind(row: TransactionRow.Heading) {
-            title.text = row.total?.let {
-                title.context.getString(R.string.category_total, row.title, MoneyUtils.format(it))
-            } ?: row.title
+    // Draw one continuous card per visible group, without nesting lists or inflating offscreen rows.
+    private class GroupPanels(list: RecyclerView) : RecyclerView.ItemDecoration() {
+        private val panel = requireNotNull(AppCompatResources.getDrawable(list.context, R.drawable.bg_panel))
+        private val line = Paint().apply { color = list.context.getColor(R.color.line) }
+
+        override fun onDraw(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+            val left = parent.paddingLeft
+            val right = parent.width - parent.paddingRight
+            val inset = parent.dp(13)
+            var groupStart: Int? = null
+            var bottom = 0
+            fun finish() {
+                val top = groupStart ?: return
+                panel.setBounds(left, top, right, bottom + parent.dp(3))
+                panel.draw(canvas)
+                groupStart = null
+            }
+            for (child in parent.children) {
+                if (child.id != R.id.expenseRow) finish()
+                else {
+                    if (groupStart == null) groupStart = child.top
+                    bottom = child.bottom
+                }
+            }
+            finish()
+            var lastWasRecord = false
+            for (child in parent.children) {
+                val record = child.id == R.id.expenseRow
+                if (record && lastWasRecord) {
+                    canvas.drawRect((left + inset).toFloat(), child.top.toFloat(), (right - inset).toFloat(),
+                        (child.top + parent.dp(1)).toFloat(), line)
+                }
+                lastWasRecord = record
+            }
         }
     }
+}
 
-    private inner class RecordHolder(view: View) : RecyclerView.ViewHolder(view) {
-        private val icon = view.findViewById<ImageView>(R.id.ivExpenseIcon)
-        private val title = view.findViewById<TextView>(R.id.tvExpenseCategory)
-        private val date = view.findViewById<TextView>(R.id.tvExpenseDate)
-        private val amount = view.findViewById<TextView>(R.id.tvExpenseAmount)
-        private val notes = view.findViewById<TextView>(R.id.tvExpenseNotes)
-        private val container = view.findViewById<View>(R.id.expenseRow)
-        private val context = view.context
+internal fun dayLabel(value: String, today: LocalDate): String {
+    val date = runCatching { LocalDate.parse(value) }.getOrElse { return value }
+    return when (date) {
+        today -> "Today"
+        today.minusDays(1) -> "Yesterday"
+        else -> date.format(DateTimeFormatter.ofPattern(if (date.year == today.year) "MMM d" else "MMM d, yyyy", Locale.ENGLISH))
+    }
+}
 
-        fun bind(row: TransactionRow.Income) {
-            val record = row.allowance
+internal fun money(value: BigInteger, hidden: Boolean) = if (hidden) "₱••••" else MoneyUtils.format(value)
+
+internal fun View.bindTransaction(row: TransactionRow, hidden: Boolean) {
+    val icon = findViewById<ImageView>(R.id.ivExpenseIcon)
+    val title = findViewById<TextView>(R.id.tvExpenseCategory)
+    val amount = findViewById<TextView>(R.id.tvExpenseAmount)
+    val detail = findViewById<TextView>(R.id.tvExpenseDate)
+    fun subtitle(date: String, scheduled: Boolean, method: String) {
+        val day = dayLabel(date, LocalDate.now())
+        val label = if (scheduled) context.getString(R.string.scheduled_date, day) else day
+        detail.text = if (method.isBlank() || method == "Unspecified") label else "$label · $method"
+    }
+    when (row) {
+        is TransactionRow.Income -> with(row.allowance) {
             icon.setImageResource(R.drawable.ic_allowance_record)
-            title.text = record.source
-            amount.text = context.getString(R.string.positive_money, MoneyUtils.format(record.amountCentavos))
+            icon.badge("Allowance")
+            title.text = source
+            amount.text = context.getString(R.string.positive_money, money(amountCentavos.toBigInteger(), hidden))
             amount.setTextColor(context.getColor(R.color.income_green))
-            notes.visibility = View.GONE
-            bindDate(record.date, row.scheduled)
-            bindActions(row)
+            subtitle(date, row.scheduled, "Baon")
         }
-
-        fun bind(row: TransactionRow.Purchase) {
-            val record = row.expense
-            icon.setImageResource(ExpenseCategories.icon(record.category))
-            title.text = if (row.history && record.description.isNotBlank()) record.description
-                else ExpenseCategories.label(record.category)
-            amount.text = context.getString(R.string.negative_money, MoneyUtils.format(record.amountCentavos))
-            amount.setTextColor(context.getColor(R.color.expense_red))
-            notes.text = listOf(record.paymentMethod.takeUnless { it == "Unspecified" }, record.notes)
-                .filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
-            notes.visibility = if (row.history || notes.text.isEmpty()) View.GONE else View.VISIBLE
-            bindDate(record.date, row.scheduled)
-            bindActions(if (row.history) null else row)
+        is TransactionRow.Purchase -> with(row.expense) {
+            icon.setImageResource(ExpenseCategories.icon(category))
+            icon.badge(category)
+            title.text = description.ifBlank { ExpenseCategories.shortLabel(category) }
+            amount.text = context.getString(R.string.negative_money, money(amountCentavos.toBigInteger(), hidden))
+            amount.setTextColor(context.getColor(R.color.text_primary))
+            subtitle(date, row.scheduled, paymentMethod)
         }
-
-        private fun bindDate(value: String, scheduled: Boolean) {
-            val formatted = runCatching { LocalDate.parse(value).format(dateFormat) }.getOrDefault(value)
-            date.text = if (scheduled) context.getString(R.string.scheduled_date, formatted) else formatted
-        }
-
-        private fun bindActions(row: TransactionRow?) {
-            container.setOnClickListener(row?.let { View.OnClickListener { edit(row) } })
-            container.setOnLongClickListener(row?.let { View.OnLongClickListener { delete(row); true } })
-            container.isClickable = row != null
-            container.isLongClickable = row != null
-            container.isFocusable = row != null
-        }
+        is TransactionRow.Heading -> error("Headings use their own layout")
     }
 }

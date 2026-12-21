@@ -1,410 +1,144 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<ScrollView xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
     android:scrollbars="none">
-
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:paddingHorizontal="@dimen/screen_gutter"
+      android:paddingTop="8dp"
+      android:paddingBottom="18dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:minHeight="42dp"
+        android:layout_marginBottom="13dp">
+      <ImageView android:contentDescription="@null"
+          android:layout_width="33dp"
+          android:layout_height="33dp"
+          android:src="@drawable/ic_brand" />
+      <TextView style="@style/ClubBrand"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="8dp"
+          android:text="@string/brand_start" />
+      <TextView style="@style/ClubBrand"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:textColor="@color/link"
+          android:layout_weight="1"
+          android:text="@string/brand_end" />
+      <TextView style="@style/ClubSub"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:id="@+id/tvHomeDate" />
+    </LinearLayout>
+    <include layout="@layout/balance" />
+    <com.clarxxinn.gastoskwela.views.AdaptiveRow
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="11dp">
+      <com.google.android.material.button.MaterialButton style="@style/ClubAction"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:text="@string/add_expense"
+          android:layout_weight="1"
+          app:icon="@drawable/ic_plus"
+          android:id="@+id/btnHomeExpenses" />
+      <Space android:layout_width="10dp" android:layout_height="1dp" />
+      <com.google.android.material.button.MaterialButton style="@style/ClubAction"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:text="@string/add_allowance"
+          android:background="@drawable/bg_secondary"
+          android:textColor="@color/link"
+          app:iconTint="@color/link"
+          android:layout_weight="1"
+          app:icon="@drawable/ic_arrow_down_left"
+          android:id="@+id/btnHomeAllowance" />
+    </com.clarxxinn.gastoskwela.views.AdaptiveRow>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:minHeight="41dp"
+        android:layout_marginTop="14dp">
+      <TextView style="@style/ClubHeading"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:text="@string/quick_actions" />
+      <TextView style="@style/ClubSub"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:text="@string/pick_category" />
+    </LinearLayout>
+    <com.clarxxinn.gastoskwela.views.CategoryGrid
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="17dp"
+        android:id="@+id/quickAdd" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="15dp"
+        android:paddingTop="13dp"
+        android:paddingBottom="16dp"
+        android:background="@drawable/bg_today"
+        android:minHeight="53dp"
+        android:focusable="true"
+        android:id="@+id/btnHomeReports">
+      <TextView style="@style/ClubEntry"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:textSize="15sp"
+          android:layout_weight="1"
+          android:text="@string/today_spending" />
+      <TextView style="@style/ClubEntry" android:textSize="15sp"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          app:drawableEndCompat="@drawable/ic_arrow_up_right"
+          android:drawablePadding="5dp"
+          android:maxWidth="190dp"
+          android:text="@string/zero_pesos"
+          android:id="@+id/todaySpent" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:minHeight="41dp"
+        android:layout_marginTop="7dp">
+      <TextView style="@style/ClubHeading"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:text="@string/recent_expenses" />
+      <androidx.appcompat.widget.AppCompatButton style="@style/ClubLink"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:text="@string/see_all"
+          android:drawableEnd="@drawable/ic_chevron_right"
+          android:id="@+id/btnSeeAllExpenses" />
+    </LinearLayout>
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingTop="16dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="28dp">
-
-        <!-- Header -->
-        <LinearLayout
-            android:baselineAligned="false"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <FrameLayout
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:background="@drawable/bg_home_logo"
-                android:padding="3dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@string/app_logo"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_gastoskwela_splash" />
-
-            </FrameLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/poppins_bold"
-                    android:includeFontPadding="false"
-                    android:text="@string/brand_start"
-                    android:textColor="#111827"
-                    android:textSize="19sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/poppins_bold"
-                    android:includeFontPadding="false"
-                    android:text="@string/brand_end"
-                    android:textColor="#5B3FD9"
-                    android:textSize="19sp" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <!-- Date -->
-        <TextView
-            android:id="@+id/tvHomeDate"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:fontFamily="@font/poppins_medium"
-            android:text="@string/today"
-            android:textColor="#7772A4"
-            android:textSize="12sp" />
-
-        <!-- Remaining Allowance -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            app:cardBackgroundColor="#FFFFFF"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="2dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_home_balance_gradient"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/poppins_medium"
-                        android:text="@string/remaining_allowance"
-                        android:textColor="#F3EEFF"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvHomeBudgetPercentage"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_semibold"
-                        android:text="@string/zero_percent"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp" />
-
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tvHomeBalance"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:fontFamily="@font/poppins_bold"
-                    android:text="@string/zero_pesos"
-                    android:textColor="#FFFFFF"
-                    android:textSize="30sp" />
-
-                <ProgressBar
-                    android:id="@+id/progressHomeBudget"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:layout_marginTop="11dp"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressBackgroundTint="#9A85EB"
-                    android:progressTint="#FFFFFF" />
-
-                <TextView
-                    android:id="@+id/tvHomeBudgetInsight"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="9dp"
-                    android:fontFamily="@font/poppins_regular"
-                    android:text="@string/track_allowance"
-                    android:textColor="#F3EEFF"
-                    android:textSize="11sp" />
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Summary Cards -->
-        <com.clarxxinn.gastoskwela.views.AdaptiveRow
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
-
-            <!-- Today's Spending -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="15dp"
-                app:cardElevation="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_medium"
-                        android:text="@string/today_spending"
-                        android:textColor="#6B7280"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:id="@+id/tvHomeExpenses"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:fontFamily="@font/poppins_bold"
-                        android:text="@string/zero_pesos"
-                        android:textColor="#1F2937"
-                        android:textSize="18sp" />
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <Space
-                android:layout_width="10dp"
-                android:layout_height="1dp" />
-
-            <!-- Total Allowance -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="15dp"
-                app:cardElevation="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_medium"
-                        android:text="@string/total_allowance"
-                        android:textColor="#6B7280"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:id="@+id/tvHomeAllowance"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:fontFamily="@font/poppins_bold"
-                        android:text="@string/zero_pesos"
-                        android:textColor="#1F2937"
-                        android:textSize="18sp" />
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-        </com.clarxxinn.gastoskwela.views.AdaptiveRow>
-
-        <!-- Quick Actions -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="21dp"
-            android:fontFamily="@font/poppins_bold"
-            android:text="@string/quick_actions"
-            android:textColor="#1F2937"
-            android:textSize="16sp" />
-
-        <!-- Quick Actions First Row -->
-        <com.clarxxinn.gastoskwela.views.AdaptiveRow
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <!-- Add Expense -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnHomeExpenses"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="17dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#E9ECF5"
-                app:strokeWidth="1dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="100dp"
-                    android:gravity="center"
-                    app:drawableTopCompat="@drawable/ic_quick_expense"
-                    android:drawablePadding="6dp"
-                    android:paddingVertical="12dp"
-                    android:fontFamily="@font/poppins_semibold"
-                    android:text="@string/add_expense"
-                    android:textColor="#1F2937"
-                    android:textSize="12sp" />
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <Space
-                android:layout_width="10dp"
-                android:layout_height="1dp" />
-
-            <!-- Add Allowance -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnHomeAllowance"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="17dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#E9ECF5"
-                app:strokeWidth="1dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="100dp"
-                    android:gravity="center"
-                    app:drawableTopCompat="@drawable/ic_quick_allowance"
-                    android:drawablePadding="6dp"
-                    android:paddingVertical="12dp"
-                    android:fontFamily="@font/poppins_semibold"
-                    android:text="@string/add_allowance"
-                    android:textColor="#1F2937"
-                    android:textSize="12sp" />
-
-            </com.google.android.material.card.MaterialCardView>
-
-        </com.clarxxinn.gastoskwela.views.AdaptiveRow>
-
-        <!-- View Reports -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/btnHomeReports"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground"
-            app:cardBackgroundColor="#FFFFFF"
-            app:cardCornerRadius="17dp"
-            app:cardElevation="0dp"
-            app:strokeColor="#E9ECF5"
-            app:strokeWidth="1dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="100dp"
-                android:gravity="center"
-                app:drawableTopCompat="@drawable/ic_quick_reports"
-                android:drawablePadding="6dp"
-                android:paddingVertical="12dp"
-                android:fontFamily="@font/poppins_semibold"
-                android:text="@string/view_reports"
-                android:textColor="#1F2937"
-                android:textSize="12sp" />
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Recent Expenses -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="@font/poppins_bold"
-                android:text="@string/recent_expenses"
-                android:textColor="#1F2937"
-                android:textSize="16sp" />
-
-            <TextView
-                android:id="@+id/btnSeeAllExpenses"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="@font/poppins_semibold"
-                android:gravity="center"
-                android:paddingHorizontal="8dp"
-                android:text="@string/see_all"
-                android:textColor="#5B3FD9"
-                android:textSize="12sp" />
-
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvHomeEmptyTransactions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingVertical="10dp"
-            android:fontFamily="@font/poppins_regular"
-            android:text="@string/empty_expenses"
-            android:textColor="#6B7280"
-            android:textSize="12sp" />
-
-        <LinearLayout
-            android:id="@+id/homeTransactionsContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-    </LinearLayout>
-
+        android:background="@drawable/bg_panel"
+        android:paddingHorizontal="13dp"
+        android:paddingBottom="3dp"
+        android:id="@+id/recentList" />
+  </LinearLayout>
 </ScrollView>

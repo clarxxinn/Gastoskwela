@@ -10,7 +10,6 @@ import android.view.View
 import android.widget.AutoCompleteTextView
 import android.widget.EditText
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
 import androidx.recyclerview.widget.RecyclerView
 import com.clarxxinn.gastoskwela.data.Allowance
@@ -113,12 +112,12 @@ class DashboardTest {
             search.setText("gcash")
             awaitUi { list.adapter?.itemCount == 3 && activity.findViewById<View>(R.id.expenseRow) != null }
             activity.findViewById<View>(R.id.expenseRow).performClick()
-            val before = dialog(R.id.etExpenseAmount)
-            before.findViewById<EditText>(R.id.etExpenseAmount).setText("25.50")
+            val before = dialog(R.id.etAddExpenseAmount)
+            before.findViewById<EditText>(R.id.etAddExpenseAmount).setText("25.50")
             controller.recreate()
-            val restored = dialog(R.id.etExpenseAmount) as AlertDialog
-            assertEquals("25.50", restored.findViewById<EditText>(R.id.etExpenseAmount)?.text.toString())
-            restored.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            val restored = dialog(R.id.etAddExpenseAmount)
+            assertEquals("25.50", restored.findViewById<EditText>(R.id.etAddExpenseAmount)?.text.toString())
+            restored.findViewById<View>(R.id.btnSaveAddExpense).performClick()
             awaitUi { !restored.isShowing }
             val record = runBlocking { withTimeout(5000) { db.expenseDao().getAllExpenses().first().single() } }
             assertEquals("GCash", record.paymentMethod)

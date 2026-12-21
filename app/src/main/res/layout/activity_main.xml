@@ -1,30 +1,32 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
-
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/fragmentContainer"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNavigation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#FFFFFF"
-        android:elevation="8dp"
-        app:menu="@menu/bottom_nav_menu"
-        app:labelVisibilityMode="labeled"
-        app:itemIconSize="22dp"
-        app:itemIconTint="@color/bottom_nav_colors"
-        app:itemTextColor="@color/bottom_nav_colors"
-        app:itemRippleColor="@color/purple_soft"
-        app:itemPaddingTop="7dp"
-        app:itemPaddingBottom="6dp" />
-
+  <androidx.fragment.app.FragmentContainerView
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:id="@+id/fragmentContainer" />
+  <View
+      android:layout_width="match_parent"
+      android:layout_height="1.7dp"
+      android:background="@color/outline" />
+  <com.google.android.material.bottomnavigation.BottomNavigationView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:background="@color/tile"
+      android:minHeight="60dp"
+      app:elevation="0dp"
+      app:menu="@menu/bottom_nav_menu"
+      app:labelVisibilityMode="labeled"
+      app:itemIconSize="21dp"
+      app:itemTextAppearanceActive="@style/ClubNavActive"
+      app:itemTextAppearanceInactive="@style/ClubNav"
+      app:itemIconTint="@color/nav_icons"
+      app:itemTextColor="@color/bottom_nav_colors"
+      app:itemActiveIndicatorStyle="@style/ClubIndicator"
+      app:itemRippleColor="@color/purple_soft"
+      app:itemPaddingTop="10dp"
+      app:itemPaddingBottom="6dp"
+      android:id="@+id/bottomNavigation" />
 </LinearLayout>

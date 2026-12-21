@@ -1,0 +1,15 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:top="@dimen/shadow_depth">
+    <shape>
+      <solid android:color="@color/outline" />
+      <corners android:radius="27dp" />
+    </shape>
+  </item>
+  <item android:bottom="@dimen/shadow_depth">
+    <shape>
+      <solid android:color="@color/sun" />
+      <corners android:radius="27dp" />
+      <stroke android:color="@color/outline" android:width="@dimen/outline_width" />
+    </shape>
+  </item>
+</layer-list>

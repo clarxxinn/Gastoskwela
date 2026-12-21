@@ -1,16 +1,30 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_primary">#5B3FD9</color>
-    <color name="purple_light">#7C5CFF</color>
-    <color name="purple_soft">#F0ECFF</color>
-
-    <color name="background">#F8FAFF</color>
-    <color name="white">#FFFFFF</color>
-
-    <color name="text_primary">#1F2937</color>
-    <color name="text_secondary">#6B7280</color>
-
-    <!-- Existing compatibility colors -->
-    <color name="expense_red">#DC2626</color>
-    <color name="income_green">#16A34A</color>
+  <color name="background">#fff9ed</color>
+  <color name="tile">#fffef9</color>
+  <color name="text_primary">#25233c</color>
+  <color name="text_secondary">#706576</color>
+  <color name="line">#ede4ce</color>
+  <color name="purple_primary">#6741d9</color>
+  <color name="purple_light">#8662ee</color>
+  <color name="link">#6741d9</color>
+  <color name="purple_soft">#ece1ff</color>
+  <color name="outline">#26233a</color>
+  <color name="white">#ffffff</color>
+  <color name="sun">#ffdc70</color>
+  <color name="hero_ink">#251e33</color>
+  <color name="income_green">#097957</color>
+  <color name="expense_red">#be3851</color>
+  <color name="segment">#f1eae1</color>
+  <color name="bars">#d4c8f2</color>
+  <color name="pink">#ec638b</color>
+  <color name="orange">#fa8843</color>
+  <color name="teal">#1cab93</color>
+  <color name="gold">#cc9b18</color>
+  <color name="blue">#359ada</color>
+  <color name="lilac">#9770db</color>
+  <color name="rust">#db7243</color>
+  <color name="slate">#758197</color>
+  <color name="poster_lavender">#dfceff</color>
+  <color name="poster_mint">#a6eacc</color>
+  <color name="amount_hint">#8c6741d9</color>
 </resources>
