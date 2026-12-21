@@ -1,26 +1,36 @@
-# 🎓 Gastoskwela 1.2.0
+# 🎓 Gastoskwela 1.2.1
 
 *Track your gastos, manage your allowance.*
 
-Gastoskwela is an offline Android budget tracker for students. Record your baon and daily expenses in Philippine pesos (₱), check how much you have left, and compare spending across days, weeks, months, or years. Room stores your records on the device.
+Gastoskwela is an offline Android budget tracker for students. Record your baon and expenses in Philippine pesos (₱), check your remaining balance, and compare spending across days, weeks, months, or years. Room stores your records on the device.
 
-**Android 8.0+ (API 26) · Version 1.2.0 · Version code 3**
+**Android 8.0+ (API 26) · Version 1.2.1 · Version code 4**
 
-[Download the 1.2.0 debug APK](https://github.com/clarxxinn/Gastoskwela/raw/refs/heads/main/apk/Gastoskwela-v1.2.0-debug.apk) · [Tagged 1.2.0 release](https://github.com/clarxxinn/Gastoskwela/releases/tag/v1.2.0)
+[Download the 1.2.1 debug APK](https://github.com/clarxxinn/Gastoskwela/raw/refs/heads/main/apk/Gastoskwela-v1.2.1-debug.apk) · [Previous tagged release (1.2.0)](https://github.com/clarxxinn/Gastoskwela/releases/tag/v1.2.0)
 
-## Install the current build
+## Install the debug build
 
-1. Download the [debug APK](apk/Gastoskwela-v1.2.0-debug.apk) from `main` on an Android device.
-2. Open the downloaded file. If prompted, allow installation from the app you used to open it.
+> **Already using Gastoskwela?** This APK uses a different signing key from the previous 1.2.0 debug APK. Android will block an in-place update between them. Use a separate device or emulator to try this build. Uninstalling your current app can erase your records.
+
+1. Download [Gastoskwela-v1.2.1-debug.apk](apk/Gastoskwela-v1.2.1-debug.apk) on an Android device.
+2. Open the file. If prompted, allow installation from the app you used to open it.
 3. Launch Gastoskwela and choose an allowance preset or enter a custom amount and source.
 
-The debug APK includes changes made after the 1.2.0 tag. It uses a different signing key from the release APK, so Android will block an in-place update over the release. Use a separate device or emulator for testing. Uninstalling Gastoskwela can erase your local records.
-
-The APK was built from [`44d2b33`](https://github.com/clarxxinn/Gastoskwela/commit/44d2b338add9947dde3a735302a4b5a3ba76f5bc). Its SHA-256 checksum is
+The APK was built from [`977e55a`](https://github.com/clarxxinn/Gastoskwela/commit/977e55af69c3796132fa71f396a7a8c93a0ee23b). To verify your download, compare its SHA-256 checksum with the value below.
 
 ```text
-3c2c2c97525496f0ae1ce435dd2498549b950a4d59b7e68d99a3155789003356
+3482e070dea5b590016947a0c3078df98b4851f799935fd4bb80e4e464936680
 ```
+
+## What changed in 1.2.1
+
+- **Setup retries are safe.** Room saves the first allowance and setup completion together. The database migration preserves existing records and recognizes earlier setup entries.
+- **Scheduled entries stay separate.** Future expenses and allowances are marked **Scheduled** in the record lists. Home, History, and Reports count them when their date arrives.
+- **Balances refresh at midnight.** The app also responds to clock and time zone changes. If you selected a past period, it stays selected.
+- **Totals stay accurate.** Balances, period summaries, and charts add centavos exactly, even when the total exceeds the storage limit of a single record.
+- **Long lists reuse rows.** Expenses, Allowance, and History use RecyclerView. Expense searches run in the background.
+- **Categories agree across screens.** Older names such as Food and Pagkain count toward one category in filters and reports.
+- **Setup transitions use the AndroidX animation API.** The build also uses Gradle 9.9.4.
 
 ## Using Gastoskwela
 
@@ -30,15 +40,6 @@ The APK was built from [`44d2b33`](https://github.com/clarxxinn/Gastoskwela/comm
 | Expenses | Search by description, payment method, notes, category, or date. Filter by category, tap a record to edit it, or long-press to delete it. |
 | Allowance | Record money received and review opening balances, income, expenses, and remaining funds in History. |
 | Reports | Select a date and period to compare spending with the previous period, see category shares, and explore trends. |
-
-## Changes on main
-
-- The splash screen now uses a padded logo so Android’s icon mask keeps the graduation cap, wallet, and coin fully visible.
-- Home and Allowance use the same balance calculation. Future-dated entries count only when their date arrives.
-- Saving an expense records its payment method, and editing the expense preserves it. The expense list shows payment details. Descriptions remain editable and searchable.
-- The spending calculator has been removed from Home.
-- Cards and filters stack on narrow screens. Layouts support landscape, larger text, and scrolling around the keyboard. Expense and allowance drafts survive activity recreation.
-- Android’s system splash screen opens onboarding, allowance setup, or Home based on your setup progress.
 
 ## Build and test
 
@@ -58,7 +59,16 @@ On Windows PowerShell, run the following inside the cloned repository.
 
 The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. To run the instrumented tests, start an Android emulator or connect a test device and run `sh gradlew :app:connectedDebugAndroidTest` or `.\gradlew.bat :app:connectedDebugAndroidTest`.
 
-The suite includes seven JVM tests and eight instrumented tests. One test renders the launch icon and checks that every visible pixel fits inside the splash screen’s circular safe area. The others cover balance calculations, peso input, launch routing, expense editing, draft restoration, navigation, and layouts for compact, landscape, and tablet-sized windows.
+### Verification for 1.2.1
+
+| Check | Result |
+| --- | --- |
+| Clean debug build | Passed |
+| Local tests | 20 passed, including Robolectric tests on API 35 |
+| Android lint | No issues found |
+| Instrumented tests | Test APK built. The eight device tests still need a device or emulator. |
+
+The local suite covers setup retries, database migration, date changes, balance calculations, peso input, category aliases, expense editing, draft restoration, and scrolling through 5,000 expenses. The device suite also checks the splash icon mask and layouts on compact phones, landscape windows, and tablets.
 
 ## Screenshots
 
@@ -75,8 +85,9 @@ The [screenshot gallery](screenshots/) shows an earlier build. The launch screen
 
 | Path | Contents |
 | --- | --- |
+| [apk](apk/) | Versioned debug builds |
 | [app/src/main](app/src/main/) | Kotlin source, Android manifest, layouts, icons, and strings |
-| [app/src/test](app/src/test/) | Local JVM tests |
+| [app/src/test](app/src/test/) | Local JVM and Robolectric tests |
 | [app/src/androidTest](app/src/androidTest/) | Device and emulator tests |
 | [gradle](gradle/) | Gradle wrapper configuration and dependency versions |
 | [documentation](documentation/) | Mobile Application Development project documentation |
