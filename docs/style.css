@@ -110,15 +110,16 @@ dialog > button { position: absolute; top: -12px; right: -12px }
 body:has(dialog[open]) { overflow: hidden }
 
 /* Installation and questions */
-#faq { border-block: 1px solid #dcd4c3; padding-block: 42px; display: grid; grid-template-columns: 44% 1fr; gap: 4% }
-details { border-bottom: 1px solid #dcd4c3; padding: 20px 0 }
-details:first-child { padding-top: 6px }
-details:last-child { border: none; padding-bottom: 0 }
-summary { font-size: 20px; font-weight: 900; list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px }
+#faq { border-block: 1px solid #dcd4c3; padding: clamp(20px, 2vw, 30px) 0 6px }
+#faq-title { margin-bottom: 6px; font-size: clamp(30px, 3.5vw, 40px) }
+details + details { border-top: 1px solid #dcd4c3 }
+summary { padding: 14px 0; font-size: 20px; font-weight: 900; list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px }
 summary::-webkit-details-marker { display: none }
 summary::after { content: '+'; font-size: 26px; line-height: 1; color: var(--purple) }
 details[open] summary::after { content: '−' }
-details p { margin: 10px 20px 0 0 }
+details p { text-wrap: pretty }
+details p + p { margin-top: 8px }
+details p:last-child { padding-bottom: 16px }
 details a { color: var(--purple); font-weight: 800; text-decoration: underline }
 footer { padding: 24px 0; gap: 28px; font-weight: 800 }
 footer .brand { margin-right: auto; font-size: 22px }
@@ -133,7 +134,6 @@ footer .brand { margin-right: auto; font-size: 22px }
   .install { font-size: 16px }
   .copy p { margin-block: 24px }
   nav { margin-right: 0 }
-  #faq { grid-template-columns: 36% 1fr }
 }
 @media (min-width: 801px) { #menu { display: none } }
 @media (max-width: 800px) {
@@ -158,8 +158,6 @@ footer .brand { margin-right: auto; font-size: 22px }
   .picture { width: 100%; grid-row: span 2 }
   .feature h2 { margin: 0 0 6px; align-self: end; font-size: 20px }
   .feature p { align-self: start }
-  #faq { padding-block: 28px }
-  #faq { grid-template-columns: 1fr; gap: 24px }
   footer { flex-wrap: wrap; font-size: 15px; gap: 20px }
   footer .brand { width: 100% }
 }
