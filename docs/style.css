@@ -1,0 +1,162 @@
+@font-face{font-family:Nunito;src:url(assets/nunito_600.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:Nunito;src:url(assets/nunito_800.ttf);font-weight:800;font-display:swap}
+@font-face{font-family:Nunito;src:url(assets/nunito_900.ttf);font-weight:900;font-display:swap}
+
+:root {
+  --paper: #fffbf2;
+  --ink: #24223c;
+  --muted: #575467;
+  --purple: #6741d9;
+  --gold: #ffda64;
+  --line: 2px solid var(--ink);
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 18px }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 600 1rem/1.55 Nunito, sans-serif }
+a { color: inherit; text-decoration: none }
+a:hover { color: var(--purple) }
+button { font: inherit; cursor: pointer; color: inherit }
+a:focus-visible, button:focus-visible, summary:focus-visible, .gallery:focus-visible { outline: 3px solid #3872bc; outline-offset: 4px }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linejoin: round; stroke-linecap: round }
+h1, h2, p { margin: 0 }
+h1, h2 { font-weight: 900; line-height: 1.1; letter-spacing: -.04em }
+h2 { font-size: clamp(32px, 4vw, 48px) }
+p { color: var(--muted) }
+.wrap { width: min(86%, 1160px); margin-inline: auto }
+header, footer, nav, .brand, .github, .actions, .meta, .download, .install, .gallery-header, .controls { display: flex; align-items: center }
+header { padding-block: 26px; justify-content: space-between; position: relative; z-index: 2 }
+.brand { gap: 11px; font-size: 29px; font-weight: 900; letter-spacing: -.055em }
+.brand:hover { color: var(--ink) }
+.brand span span, h1 span { color: var(--purple) }
+nav { gap: clamp(24px, 3.4vw, 52px); font-weight: 800; margin-right: 6% }
+.github, .icon-button { border: var(--line); border-radius: 14px; background: #fffefa; transition: transform .2s, background .2s }
+.github { gap: 9px; padding: 10px 17px; font-weight: 900 }
+.github svg:last-child { width: 17px; height: 17px; stroke-width: 2.8 }
+.icon-button { width: 46px; height: 46px; padding: 9px; line-height: 1 }
+.github:hover, .icon-button:enabled:hover { background: #ede5ff; color: var(--ink); transform: translateY(-2px) }
+[hidden] { display: none !important }
+
+/* The hero artwork shares a single coordinate system with the phone. */
+.hero { display: grid; grid-template-columns: 51% 49%; align-items: center; padding: 26px 0 62px }
+.copy { padding-bottom: 10px }
+h1 { font-size: clamp(48px, 6.35vw, 86px); letter-spacing: -.055em; line-height: 1.05 }
+.rays { width: .7em; height: .68em; vertical-align: top; margin: -.15em 0 0 .04em; stroke-width: 7; stroke: #ffb926 }
+.underline { position: relative; white-space: nowrap }
+.underline svg { position: absolute; bottom: -.058em; height: .3em; width: 105%; left: -2%; fill: var(--gold); stroke: none; z-index: -1 }
+.copy p { font-size: clamp(18px, 1.5vw, 21px); max-width: 24em; margin: 32px 0 34px; line-height: 1.6; letter-spacing: -.01em }
+.actions { gap: clamp(20px, 2.4vw, 36px) }
+.download { padding: 16px 29px; border: 2.5px solid var(--ink); border-radius: 18px; background: var(--purple); color: white; box-shadow: 0 5px var(--ink); font-size: 20px; font-weight: 900; gap: 12px; transition: transform .18s, box-shadow .18s, background .18s }
+.download:hover { background: #5930cd; color: white; transform: translateY(-2px); box-shadow: 0 7px var(--ink) }
+.download:active { transform: translateY(4px); box-shadow: 0 1px var(--ink) }
+.install { font-weight: 800; gap: 7px; padding-block: 12px; font-size: 17px }
+.install svg { width: 18px; height: 18px; stroke-width: 2.6 }
+.meta { gap: 10px; color: var(--muted); margin-top: 24px; font-size: 15px; font-weight: 800 }
+.meta svg { width: 21px; margin-right: -3px }
+.meta b { color: #81798a }
+.art { position: relative; aspect-ratio: 560/600; width: 100%; isolation: isolate }
+.sun { position: absolute; top: 9%; left: 6%; width: 91%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#e8b64380 1.1px, transparent 1.5px) 0 0 / 14px 14px, #ffe083 }
+.phone { width: 46%; position: absolute; left: 28%; top: 3.4%; background: #201f31; padding: 1.45%; border-radius: 13% / 6.3%; transform: rotate(7deg); box-shadow: inset 0 0 0 2px #131120, inset 0 0 0 4px #48475b, 3px 5px 0 #151422, 10px 19px 27px #2d202729 }
+.phone::after { content: ''; position: absolute; top: 20%; left: 99.6%; height: 12%; width: 1.65%; background: #19182a; border-radius: 3px; box-shadow: 0 5.2em #19182a }
+.phone img { display: block; width: 100%; height: auto; border-radius: 10.5% / 5% }
+.doodles { position: absolute; width: 100%; height: 100%; inset: 0; pointer-events: none }
+
+/* Features */
+#features { background: #f2ecff; border-block: var(--line) }
+.features { display: grid; grid-template-columns: repeat(4,1fr); gap: 4%; padding-block: 55px }
+.tile { width: 58px; height: 58px; padding: 11px; border: var(--line); border-radius: 17px; transform: rotate(-6deg); box-shadow: 0 3px var(--ink); background: var(--gold); vertical-align: top }
+article:nth-child(2) .tile { background: #ffbf9f; transform: rotate(5deg) }
+article:nth-child(3) .tile { background: #b3ebd8 }
+article:nth-child(4) .tile { background: #c8b4ff; transform: rotate(6deg) }
+article h2 { margin: 24px 0 10px; font-size: clamp(20px, 1.7vw, 24px); letter-spacing: -.03em }
+article p { font-size: 17px; max-width: 28ch }
+
+/* Gallery and preview */
+#screenshots { padding-block: 90px }
+.gallery-header { justify-content: space-between; gap: 14px; margin-bottom: 34px }
+.controls { gap: 12px }
+.controls button:disabled { opacity: .4; cursor: default }
+.gallery { display: grid; grid-auto-flow: column; grid-auto-columns: 23.125%; gap: 2.5%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 5px 1px 16px; scrollbar-width: thin; scrollbar-color: #bcb1d8 transparent }
+.gallery a { scroll-snap-align: start; text-align: center; font-weight: 900; font-size: 19px; cursor: zoom-in }
+.gallery img { width: 100%; height: auto; display: block; border: var(--line); border-radius: 9% / 4.2%; box-shadow: 0 4px var(--ink); margin-bottom: 19px }
+.gallery a:hover img { border-color: var(--purple); box-shadow: 0 4px var(--purple) }
+.gallery a:focus-visible { outline-offset: -3px }
+dialog { padding: 0; background: transparent; border: none; overflow: visible }
+dialog::backdrop { background: #141129cc }
+dialog img { display: block; max-width: 88vw; max-height: 86vh; max-height: 86dvh; border-radius: 7% / 3.25% }
+dialog button { position: absolute; top: -12px; right: -12px }
+body:has(dialog[open]) { overflow: hidden }
+
+/* Installation and questions */
+#faq { border-block: 1px solid #dcd4c3; padding-block: 72px; display: grid; grid-template-columns: 44% 1fr; gap: 4% }
+details { border-bottom: 1px solid #dcd4c3; padding: 20px 0 }
+details:first-child { padding-top: 6px }
+details:last-child { border: none; padding-bottom: 0 }
+summary { font-size: 20px; font-weight: 900; list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px }
+summary::-webkit-details-marker { display: none }
+summary::after { content: '+'; font-size: 26px; line-height: 1; color: var(--purple) }
+details[open] summary::after { content: '−' }
+details p { margin: 10px 20px 0 0 }
+details a { color: var(--purple); font-weight: 800; text-decoration: underline }
+footer { padding: 34px 0; gap: 28px; font-weight: 800 }
+footer .brand { margin-right: auto; font-size: 22px }
+
+@media (max-width: 1050px) {
+  .wrap { width: 90% }
+  .features { grid-template-columns: 1fr 1fr; gap: 40px 6% }
+  article p { max-width: 36ch }
+  .download { font-size: 17px; padding: 13px 19px; gap: 9px }
+  .install { font-size: 16px }
+  .copy p { margin-block: 24px }
+  nav { margin-right: 0 }
+  .gallery { grid-auto-columns: 31.66% }
+  #faq { grid-template-columns: 36% 1fr }
+}
+@media (min-width: 801px) { #menu { display: none } }
+@media (max-width: 800px) {
+  header { padding-block: 18px; flex-wrap: wrap; gap: 12px }
+  .brand { font-size: 24px; gap: 8px }
+  .brand img { width: 40px; height: 40px }
+  .github { display: none }
+  nav { flex: 1 0 100%; justify-content: center; font-size: 16px }
+  #menu:not([hidden])[aria-expanded=false] + nav { display: none }
+  #menu[aria-expanded=true] + nav { position: absolute; top: 100%; left: 0; right: 0; display: grid; gap: 0; text-align: center; border: var(--line); background: var(--paper); border-radius: 16px; box-shadow: 0 4px var(--ink) }
+  nav a { padding: 12px 0 }
+  .hero { grid-template-columns: 100%; text-align: center; padding: 36px 0 40px; gap: 30px }
+  .copy { padding: 0 }
+  h1 { font-size: clamp(42px, 12.35vw, 74px) }
+  .copy p { margin: 24px auto; max-width: 24em; font-size: 17px; line-height: 1.5 }
+  .actions, .meta { justify-content: center }
+  .actions { gap: 18px }
+  .meta { font-size: 14px; margin-top: 19px }
+  .art { max-width: 440px; margin-inline: auto }
+  .features { padding-block: 42px }
+  .tile { width: 48px; height: 48px; padding: 8px; border-radius: 14px }
+  article h2 { margin: 19px 0 8px }
+  article p { font-size: 16px }
+  #screenshots, #faq { padding-block: 54px }
+  #faq { grid-template-columns: 1fr; gap: 24px }
+  footer { flex-wrap: wrap; font-size: 15px; gap: 20px }
+  footer .brand { width: 100% }
+}
+@media (max-width: 620px) {
+  .icon-button { width: 42px; height: 42px; padding: 7px; border-radius: 12px }
+  .install { font-size: 15px; gap: 4px }
+  .download { padding: 13px 16px }
+  .features { gap: 34px 22px }
+  article h2 { font-size: 18px }
+  article p { font-size: 15px }
+  .gallery { grid-auto-columns: 61%; gap: 5% }
+  .gallery-header { margin-bottom: 22px }
+  .gallery-header h2 { font-size: 28px }
+  .controls { gap: 6px }
+  summary { font-size: 18px }
+}
+@media (max-width: 370px) {
+  .actions { flex-direction: column; gap: 6px }
+  .meta { margin-top: 3px }
+  .features { grid-template-columns: 1fr }
+}
+@media (prefers-reduced-motion: reduce) {
+  html, .gallery { scroll-behavior: auto }
+  * { transition: none !important }
+}
