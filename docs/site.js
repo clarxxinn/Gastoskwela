@@ -16,38 +16,211 @@ document.querySelector('.install').addEventListener('click', () => {
   document.querySelector('#install').open = true;
 });
 
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const gallery = document.querySelector('.gallery');
+const screens = [...gallery.querySelectorAll('a')];
+const preview = document.querySelector('dialog');
+
+function showScreen(container, link) {
+  const image = container.querySelector('img');
+  image.src = link.href;
+  image.alt = link.querySelector('img').alt;
+  container.querySelector('span').textContent = link.textContent;
+  if (!reduced.matches) {
+    image.animate([{ opacity: .4, scale: .98 }, { opacity: 1, scale: 1 }], { duration: 260 });
+  }
+}
+
+// Keep vertical scrolling and pinch zoom native while handling horizontal swipes.
+function swipe(target, move, tap) {
+  let start;
+  let handled = false;
+  target.addEventListener('pointerdown', event => {
+    handled = false;
+    if (event.isPrimary) start = event;
+  });
+  target.addEventListener('pointercancel', () => { start = null; });
+  target.addEventListener('pointerup', event => {
+    if (start?.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > Math.max(32, Math.abs(dy))) {
+      handled = true;
+      move(dx < 0 ? 1 : -1);
+    } else if (tap && event.pointerType === 'touch' && Math.hypot(dx, dy) < 12) {
+      // Some browsers suppress the synthesized click just after a swipe.
+      handled = true;
+      tap();
+    }
+  });
+  target.addEventListener('click', event => {
+    if (!handled || event.detail === 0) tap?.();
+    handled = false;
+  });
+}
+
+const art = document.querySelector('.art');
+const showcase = document.querySelector('.showcase');
+const phone = art.querySelector('button');
+const tour = document.querySelector('.tour');
+const examples = ['07-home', '08-expenses', '11-allowance', '15-reports']
+  .map(name => screens.find(a => a.href.endsWith('/' + name + '.png')));
+let current = 0;
+function explore(step) {
+  current = (current + step + examples.length) % examples.length;
+  showScreen(showcase, examples[current]);
+}
+phone.hidden = tour.hidden = false;
+showcase.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'touch') art.querySelector('.rig').classList.add('exploring');
+});
+swipe(phone, explore, () => explore(1));
+// The four main screens share the same bottom bar in the Android renders.
+const tabs = document.createElement('div');
+tabs.className = 'phone-tabs';
+examples.forEach((link, index) => {
+  const tab = document.createElement('button');
+  tab.setAttribute('aria-label', 'Preview ' + link.textContent);
+  swipe(tab, explore, () => explore(index - current));
+  tabs.append(tab);
+});
+phone.after(tabs);
+tour.querySelectorAll('button').forEach((button, i) => {
+  button.addEventListener('click', () => explore(i ? 1 : -1));
+});
+showcase.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft') explore(-1);
+  if (event.key === 'ArrowRight') explore(1);
+});
+art.addEventListener('pointermove', event => {
+  if (reduced.matches || event.pointerType !== 'mouse') return;
+  const rect = art.getBoundingClientRect();
+  art.style.setProperty('--pitch', (0.5 - (event.clientY - rect.top) / rect.height) * 13 + 'deg');
+  art.style.setProperty('--yaw', ((event.clientX - rect.left) / rect.width - 0.5) * 24 + 'deg');
+});
+art.addEventListener('pointerleave', () => {
+  art.style.removeProperty('--pitch');
+  art.style.removeProperty('--yaw');
+});
+
+// Use one set of links for touch, keyboard and autoplay. Reverse at the ends
+// so the strip never jumps or introduces duplicate focus targets.
 const controls = document.querySelector('.controls');
-const [previous, next] = controls.querySelectorAll('button');
-function updateControls() {
+const [play, previous, next] = controls.querySelectorAll('button');
+let playing = !reduced.matches;
+let visible = false;
+let hovering = false;
+let frame, lastTime, position;
+let direction = 1;
+function glide(time) {
+  const end = gallery.scrollWidth - gallery.clientWidth;
+  position += direction * Math.min(64, time - lastTime) * .034;
+  if (position >= end || position <= 0) direction = position <= 0 ? 1 : -1;
+  position = Math.max(0, Math.min(end, position));
+  gallery.scrollLeft = position;
+  lastTime = time;
+  frame = requestAnimationFrame(glide);
+}
+function syncPlayback() {
+  cancelAnimationFrame(frame);
+  play.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
+  gallery.classList.toggle('running', playing);
+  if (playing && visible && !hovering && !document.hidden && !preview.open) {
+    position = gallery.scrollLeft;
+    lastTime = performance.now();
+    frame = requestAnimationFrame(glide);
+  }
+}
+function pause() {
+  playing = false;
+  syncPlayback();
+}
+play.addEventListener('click', () => {
+  playing = !playing;
+  syncPlayback();
+});
+for (const event of ['pointerdown', 'focusin', 'keydown']) gallery.addEventListener(event, pause);
+gallery.addEventListener('wheel', event => {
+  if (event.deltaX || event.shiftKey) pause();
+}, { passive: true });
+gallery.addEventListener('pointerenter', event => {
+  hovering = event.pointerType === 'mouse';
+  syncPlayback();
+});
+gallery.addEventListener('pointerleave', () => {
+  hovering = false;
+  syncPlayback();
+});
+document.addEventListener('visibilitychange', syncPlayback);
+reduced.addEventListener('change', pause);
+function updateArrows() {
   previous.disabled = gallery.scrollLeft < 2;
   next.disabled = gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 2;
 }
-controls.hidden = false;
 for (const button of [previous, next]) {
   button.addEventListener('click', () => {
-    const step = gallery.children[1].offsetLeft - gallery.children[0].offsetLeft;
-    gallery.scrollBy({ left: button === next ? step : -step });
+    pause();
+    const step = screens[1].offsetLeft - screens[0].offsetLeft;
+    gallery.scrollBy({ left: button === next ? step : -step, behavior: reduced.matches ? 'auto' : 'smooth' });
   });
 }
-gallery.addEventListener('scroll', updateControls, { passive: true });
-window.addEventListener('resize', updateControls);
-updateControls();
+controls.hidden = false;
+gallery.addEventListener('scroll', updateArrows, { passive: true });
+window.addEventListener('resize', updateArrows);
+updateArrows();
+syncPlayback();
 
-const preview = document.querySelector('dialog');
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === gallery) {
+        visible = entry.isIntersecting;
+        syncPlayback();
+      } else if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        entry.target.addEventListener('animationend', event => {
+          if (event.target === entry.target) entry.target.classList.remove('revealed');
+        });
+        observer.unobserve(entry.target);
+      }
+    }
+  }, { threshold: .12 });
+  observer.observe(gallery);
+  document.querySelectorAll('.feature, .gallery-header, #faq h2, details').forEach(item => observer.observe(item));
+} else {
+  play.hidden = true;
+}
+
 if (preview.showModal) {
-  gallery.addEventListener('click', event => {
-    const link = event.target.closest('a');
-    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    const image = preview.querySelector('img');
-    image.src = link.href;
-    image.alt = link.querySelector('img').alt;
-    preview.showModal();
-  });
+  let index;
+  function browse(step) {
+    index = (index + step + screens.length) % screens.length;
+    showScreen(preview, screens[index]);
+  }
+  for (const link of document.querySelectorAll('.feature, .gallery a')) {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      index = screens.findIndex(a => a.href === link.href);
+      browse(0);
+      preview.showModal();
+      syncPlayback();
+    });
+  }
+  preview.addEventListener('close', syncPlayback);
+  preview.querySelector('button').addEventListener('click', () => preview.close());
   preview.addEventListener('click', event => {
-    if (event.target === preview || event.target.closest('button')) preview.close();
+    if (event.target === preview) preview.close();
   });
+  preview.querySelectorAll('.pager button').forEach((button, i) => {
+    button.addEventListener('click', () => browse(i ? 1 : -1));
+  });
+  preview.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') browse(-1);
+    if (event.key === 'ArrowRight') browse(1);
+  });
+  swipe(preview.querySelector('img'), browse);
 }
 
 // Keep the verified link usable when GitHub is unavailable or rate limited.

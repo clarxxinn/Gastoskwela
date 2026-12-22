@@ -37,7 +37,7 @@ nav { gap: clamp(24px, 3.4vw, 52px); font-weight: 800; margin-right: 6% }
 [hidden] { display: none !important }
 
 /* The hero artwork shares a single coordinate system with the phone. */
-.hero { display: grid; grid-template-columns: 51% 49%; align-items: center; padding: 26px 0 62px }
+.hero { display: grid; grid-template-columns: 51% 49%; align-items: center; padding: 18px 0 40px }
 .copy { padding-bottom: 10px }
 h1 { font-size: clamp(48px, 6.35vw, 86px); letter-spacing: -.055em; line-height: 1.05 }
 .rays { width: .7em; height: .68em; vertical-align: top; margin: -.15em 0 0 .04em; stroke-width: 7; stroke: #ffb926 }
@@ -55,35 +55,61 @@ h1 { font-size: clamp(48px, 6.35vw, 86px); letter-spacing: -.055em; line-height:
 .meta b { color: #81798a }
 .art { position: relative; aspect-ratio: 560/600; width: 100%; isolation: isolate }
 .sun { position: absolute; top: 9%; left: 6%; width: 91%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#e8b64380 1.1px, transparent 1.5px) 0 0 / 14px 14px, #ffe083 }
-.phone { width: 46%; position: absolute; left: 28%; top: 3.4%; background: #201f31; padding: 1.45%; border-radius: 13% / 6.3%; transform: rotate(7deg); box-shadow: inset 0 0 0 2px #131120, inset 0 0 0 4px #48475b, 3px 5px 0 #151422, 10px 19px 27px #2d202729 }
-.phone::after { content: ''; position: absolute; top: 20%; left: 99.6%; height: 12%; width: 1.65%; background: #19182a; border-radius: 3px; box-shadow: 0 5.2em #19182a }
+.rig { position: absolute; width: 46%; left: 28%; top: 3.4%; transform: perspective(1100px) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,-7deg)) rotateZ(6deg); transition: transform .42s ease-out }
+.kitten { position: absolute; width: 71%; height: auto; left: -58%; top: 39%; transform: rotate(-45deg); transform-origin: 64% 65% }
+.paw { position: absolute; width: 18%; height: auto; top: 69%; left: -9%; transform: rotate(-25deg); stroke: #071d39; stroke-width: 4.5; pointer-events: none }
+.phone { width: 100%; position: relative; background: #201f31; padding: 3.2%; border-radius: 13% / 6.3%; box-shadow: inset 0 0 0 2px #131120, inset 0 0 0 4px #48475b, 3px 5px 0 #151422, 10px 19px 27px #2d202729 }
+.phone::after { content: ''; position: absolute; top: 20%; left: 99.6%; height: 12%; width: 1.65%; background: #19182a; border-radius: 3px; box-shadow: 0 max(5vw, 50px) #19182a }
 .phone img { display: block; width: 100%; height: auto; border-radius: 10.5% / 5% }
 .doodles { position: absolute; width: 100%; height: 100%; inset: 0; pointer-events: none }
 
+.phone button { background: transparent; border: none; touch-action: pan-y pinch-zoom }
+.phone > button { position: absolute; inset: 0; border-radius: inherit }
+.phone-tabs { position: absolute; inset: auto 3.2% 1.5%; height: 8%; display: flex }
+.phone-tabs button { flex: 1; border-radius: 12px }
+.phone-tabs button:hover { background: #6841d920 }
+.phone img { user-select: none }
+.showcase { min-width: 0 }
+.tour, .pager { display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 900 }
+.tour { margin-top: 5px }
+.tour span { width: 100px; text-align: center }
+.tour button { background: transparent; border: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50% }
+.tour button:hover { background: #eae1ff }
+.tour svg { width: 20px }
+mark { color: var(--ink); background: #ffebaf; font-weight: 800; border-radius: 8px; padding: 0 .23em }
+mark:nth-of-type(2) { background: #eadfff }
+mark:nth-of-type(3) { background: #c8efdf }
+
 /* Features */
 #features { background: #f2ecff; border-block: var(--line) }
-.features { display: grid; grid-template-columns: repeat(4,1fr); gap: 4%; padding-block: 55px }
-.tile { width: 58px; height: 58px; padding: 11px; border: var(--line); border-radius: 17px; transform: rotate(-6deg); box-shadow: 0 3px var(--ink); background: var(--gold); vertical-align: top }
-article:nth-child(2) .tile { background: #ffbf9f; transform: rotate(5deg) }
-article:nth-child(3) .tile { background: #b3ebd8 }
-article:nth-child(4) .tile { background: #c8b4ff; transform: rotate(6deg) }
-article h2 { margin: 24px 0 10px; font-size: clamp(20px, 1.7vw, 24px); letter-spacing: -.03em }
-article p { font-size: 17px; max-width: 28ch }
+.features { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; padding-block: 64px }
+.feature { padding: 26px clamp(18px,2vw,32px) 32px; background: #fffefa; border: var(--line); box-shadow: 0 4px var(--ink); border-radius: 28px; transition: transform .3s, box-shadow .3s }
+.picture { display: block; width: 72%; height: auto; max-width: 210px; margin: auto; stroke: var(--ink); stroke-width: 3.5 }
+.feature h2 { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 24px 0 10px; font-size: clamp(20px, 1.8vw, 25px); letter-spacing: -.03em }
+.feature h2 svg { flex-shrink: 0; width: 20px }
+.feature p { font-size: 17px }
+.feature:is(:hover, :focus-visible) { transform: translateY(-6px); box-shadow: 0 8px var(--ink) }
 
 /* Gallery and preview */
 #screenshots { padding-block: 90px }
 .gallery-header { justify-content: space-between; gap: 14px; margin-bottom: 34px }
 .controls { gap: 12px }
 .controls button:disabled { opacity: .4; cursor: default }
-.gallery { display: grid; grid-auto-flow: column; grid-auto-columns: 23.125%; gap: 2.5%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 5px 1px 16px; scrollbar-width: thin; scrollbar-color: #bcb1d8 transparent }
+.gallery { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(205px, 20vw, 265px); gap: clamp(18px, 2vw, 32px); overflow-x: auto; padding: 12px max(7vw, (100% - 1160px)/2) 16px; scrollbar-width: thin; scrollbar-color: #bcb1d8 transparent }
+.gallery.running { scrollbar-width: none }
+.gallery.running::-webkit-scrollbar { display: none }
+#play[aria-label^=Pause] path:last-child, #play[aria-label^=Play] path:first-child { display: none }
 .gallery a { scroll-snap-align: start; text-align: center; font-weight: 900; font-size: 19px; cursor: zoom-in }
-.gallery img { width: 100%; height: auto; display: block; border: var(--line); border-radius: 9% / 4.2%; box-shadow: 0 4px var(--ink); margin-bottom: 19px }
-.gallery a:hover img { border-color: var(--purple); box-shadow: 0 4px var(--purple) }
+.gallery img { width: 100%; height: auto; display: block; border: var(--line); border-radius: 9% / 4.2%; box-shadow: 0 4px var(--ink); margin-bottom: 19px; transition: transform .25s }
+.gallery a:hover img { transform: translateY(-5px); border-color: var(--purple); box-shadow: 0 4px var(--purple) }
 .gallery a:focus-visible { outline-offset: -3px }
 dialog { padding: 0; background: transparent; border: none; overflow: visible }
 dialog::backdrop { background: #141129cc }
-dialog img { display: block; max-width: 88vw; max-height: 86vh; max-height: 86dvh; border-radius: 7% / 3.25% }
-dialog button { position: absolute; top: -12px; right: -12px }
+dialog img { display: block; max-width: 88vw; margin: auto; max-height: calc(100vh - 130px); max-height: calc(100dvh - 130px); touch-action: pan-y pinch-zoom; border-radius: 7% / 3.25% }
+dialog > button { position: absolute; top: -12px; right: -12px }
+.pager { margin-top: 18px; color: white; font-size: 18px }
+.pager span { text-align: center; width: 138px }
+.pager button { color: var(--ink) }
 body:has(dialog[open]) { overflow: hidden }
 
 /* Installation and questions */
@@ -101,14 +127,16 @@ footer { padding: 34px 0; gap: 28px; font-weight: 800 }
 footer .brand { margin-right: auto; font-size: 22px }
 
 @media (max-width: 1050px) {
+  .features { gap: 16px }
+  .feature { border-radius: 22px; padding: 20px 16px 24px }
+  .feature p { font-size: 16px }
+  .feature h2 { font-size: 18px }
+  .gallery { padding-inline: 5vw }
   .wrap { width: 90% }
-  .features { grid-template-columns: 1fr 1fr; gap: 40px 6% }
-  article p { max-width: 36ch }
   .download { font-size: 17px; padding: 13px 19px; gap: 9px }
   .install { font-size: 16px }
   .copy p { margin-block: 24px }
   nav { margin-right: 0 }
-  .gallery { grid-auto-columns: 31.66% }
   #faq { grid-template-columns: 36% 1fr }
 }
 @media (min-width: 801px) { #menu { display: none } }
@@ -128,11 +156,13 @@ footer .brand { margin-right: auto; font-size: 22px }
   .actions, .meta { justify-content: center }
   .actions { gap: 18px }
   .meta { font-size: 14px; margin-top: 19px }
-  .art { max-width: 440px; margin-inline: auto }
-  .features { padding-block: 42px }
-  .tile { width: 48px; height: 48px; padding: 8px; border-radius: 14px }
-  article h2 { margin: 19px 0 8px }
-  article p { font-size: 16px }
+  .showcase { width: 100%; max-width: 440px; margin-inline: auto }
+  .features { grid-template-columns: 1fr; padding-block: 40px; gap: 20px }
+  .feature { display: grid; grid-template-columns: 32% 1fr; align-items: center; column-gap: 16px; padding: 22px 18px }
+  .picture { width: 100%; grid-row: span 2 }
+  .feature h2 { margin: 0 0 6px; align-self: end; font-size: 20px }
+  .feature p { align-self: start }
+  .tour { margin-top: 8px }
   #screenshots, #faq { padding-block: 54px }
   #faq { grid-template-columns: 1fr; gap: 24px }
   footer { flex-wrap: wrap; font-size: 15px; gap: 20px }
@@ -142,19 +172,63 @@ footer .brand { margin-right: auto; font-size: 22px }
   .icon-button { width: 42px; height: 42px; padding: 7px; border-radius: 12px }
   .install { font-size: 15px; gap: 4px }
   .download { padding: 13px 16px }
-  .features { gap: 34px 22px }
-  article h2 { font-size: 18px }
-  article p { font-size: 15px }
-  .gallery { grid-auto-columns: 61%; gap: 5% }
   .gallery-header { margin-bottom: 22px }
-  .gallery-header h2 { font-size: 28px }
+  .gallery-header h2 { font-size: 26px }
+  .gallery { grid-auto-columns: min(62vw, 240px) }
+  .feature h2 { font-size: 18px }
+  .feature p { font-size: 15px; line-height: 1.45 }
+  .feature { grid-template-columns: 29% 1fr; gap: 0 12px; padding: 20px 14px }
+  .feature h2 svg { width: 17px }
   .controls { gap: 6px }
   summary { font-size: 18px }
 }
 @media (max-width: 370px) {
+  .gallery-header { flex-wrap: wrap }
   .actions { flex-direction: column; gap: 6px }
   .meta { margin-top: 3px }
-  .features { grid-template-columns: 1fr }
+}
+/* Motion always starts from readable, usable content. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes arrive { from { opacity: 0; translate: 0 22px } }
+  @keyframes stroke { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+  @keyframes lift { from { opacity: 0; translate: 0 30px; rotate: 8deg } }
+  @keyframes peek { from { translate: 94% 14%; rotate: 29deg } 68% { translate: -4% -2%; rotate: -3deg } }
+  @keyframes pop { from { scale: 0 } 72% { scale: 1.15 } }
+  @keyframes drift { 0%,12%,88%,100% { translate: 0 0; rotate: 0deg } 50% { translate: 0 -1.7%; rotate: -2deg } }
+  @keyframes draw { from { scale: 1 .08 } }
+  @keyframes jot { 50% { translate: -12px 6px; rotate: -9deg } }
+  @keyframes bill { 50% { translate: 0 -13px; rotate: 5deg } }
+  @keyframes flip { from { opacity: .25; scale: .97 } }
+  @keyframes tap { 50% { translate: 0 4px } }
+  .copy > * { animation: arrive .6s ease-out backwards }
+  .copy p { animation-delay: .1s }
+  .actions { animation-delay: .2s }
+  .meta { animation-delay: .28s }
+  .underline svg { animation: stroke .65s .3s both }
+  .rays { animation: pop .45s .5s backwards }
+  .sun { animation: lift .75s backwards }
+  .doodles { animation: arrive .8s .25s backwards }
+  .rig { animation: lift .85s ease-out backwards, drift 5.6s .85s ease-in-out infinite }
+  .kitten { animation: peek .86s .48s backwards }
+  .paw { animation: pop .44s .98s backwards }
+  .art:hover .rig, .rig.exploring, .rig:focus-within { animation-play-state: running, paused }
+  .rig:hover .kitten { rotate: -6deg }
+  .kitten { transition: rotate .45s }
+  .brand img { transition: rotate .25s }
+  .brand:hover img { rotate: -10deg }
+  .download:hover svg, .install:hover svg { animation: tap .55s ease-in-out 2 }
+  nav a { transition: color .2s, transform .2s }
+  nav a:hover { transform: translateY(-2px) }
+  #menu[aria-expanded=true] + nav, details[open] p { animation: arrive .28s ease-out }
+  .revealed { animation: arrive .6s ease-out backwards }
+  .feature:nth-child(2) { animation-delay: .09s }
+  .feature:nth-child(3) { animation-delay: .18s }
+  .bars rect { transform-box: fill-box; transform-origin: bottom }
+  .feature:is(.revealed, :focus-visible) .bars rect { animation: draw .6s .3s backwards }
+  .feature:hover .bars rect { animation: draw .45s backwards }
+  .feature:is(.revealed, :focus-visible, :hover) .pencil { animation: jot .5s .1s 2 }
+  .feature:is(.revealed, :focus-visible, :hover) .bill { animation: bill .75s .2s }
+  dialog[open] { animation: flip .22s ease-out }
 }
 @media (prefers-reduced-motion: reduce) {
   html, .gallery { scroll-behavior: auto }

@@ -12,8 +12,8 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/gastoskwela-logo.png">
   <link rel="preload" as="font" href="assets/nunito_900.ttf" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="site.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="site.js?v=2"></script>
 </head>
 <body id="top">
   <header class="wrap">
@@ -41,7 +41,7 @@
         </svg><br><span>under <span class="underline">control.<svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
           <path d="M5 21Q142 -5 294 11Q305 15 292 20Q161 11 11 30Q-2 30 5 21Z"/>
         </svg></span></span></h1>
-        <p>Track your allowance, log expenses, and see where your pesos go. A free, offline budget tracker for Filipino students.</p>
+        <p>Track your <mark>allowance</mark>, log <mark>expenses</mark>, and see where your pesos go. A free, <mark>offline</mark> budget tracker for Filipino students.</p>
         <div class="actions">
           <a class="download" href="https://github.com/clarxxinn/Gastoskwela/raw/refs/tags/v1.3.3/apk/Gastoskwela-v1.3.3.apk">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg>
@@ -54,44 +54,98 @@
           Android 8.0+ <b>·</b> <span id="version">v1.3.3</span> <b>·</b> <span id="size">7.8 MiB</span>
         </div>
       </div>
-      <div class="art">
-        <div class="sun"></div>
-        <div class="phone">
-          <img src="assets/07-home.png" width="380" height="818" fetchpriority="high" alt="Gastoskwela home screen showing ₱1,240 left, quick expense shortcuts, and recent purchases">
+      <div class="showcase">
+        <div class="art">
+          <div class="sun"></div>
+          <img class="doodles" src="assets/doodles.svg?v=2" alt="" width="560" height="600">
+          <div class="rig">
+            <img class="kitten" src="assets/kitten.svg" alt="" width="1240" height="1180">
+            <div class="phone">
+              <img src="assets/07-home.png" width="380" height="818" fetchpriority="high" alt="Home screen showing ₱1,240 left and recent purchases">
+              <button hidden aria-label="Show next app screen"></button>
+            </div>
+            <svg class="paw" viewBox="0 0 58 54" aria-hidden="true">
+              <path d="M13 46C-3 38 2 16 13 13Q19 1 31 6Q46 4 48 16C62 29 52 47 39 48Q21 52 13 46Z" fill="white"/>
+              <path d="M13 13q6-1 11 5m7-12q6 2 8 9"/>
+            </svg>
+          </div>
         </div>
-        <img class="doodles" src="assets/doodles.svg" alt="" width="560" height="600">
+        <div class="tour" hidden aria-label="App preview" role="group">
+          <button aria-label="Previous app screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <span aria-live="polite">Home</span>
+          <button aria-label="Next app screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
       </div>
     </section>
 
     <section id="features" aria-label="Features">
       <div class="wrap features">
-        <article>
-          <svg class="tile" viewBox="0 0 32 32" aria-hidden="true"><path d="M27 14v-3a2 2 0 0 0-2-2H7a3 3 0 0 1-.5-6l15-1v7M4 6v18q0 3 3 3h18q2 0 2-2v-4"/><path d="M28 14h-6a3.5 3.5 0 0 0 0 7h6zM22.5 17.5h.1"/></svg>
-          <h2>Manage your baon</h2>
+        <a class="feature" href="assets/11-allowance.png">
+          <svg class="picture" viewBox="0 0 220 150" aria-hidden="true">
+            <g transform="rotate(-8 110 70)">
+              <rect x="46" y="44" width="125" height="82" rx="13" fill="#ffae3d"/>
+              <g class="bill">
+                <rect x="60" y="26" width="98" height="62" rx="5" transform="rotate(-13 110 57)" fill="#4dbe95"/>
+                <rect x="64" y="26" width="98" height="62" rx="5" transform="rotate(10 110 57)" fill="#95e6bc"/>
+                <circle cx="115" cy="54" r="17" fill="#caf8d9"/>
+                <path d="M111 64V44h6a6 6 0 0 1 0 12h-6m-4-8h19m-19 4h19"/>
+              </g>
+              <path d="M46 51q0 12 12 12h109q8 0 8 9v46q0 12-12 12H59q-13 0-13-13Z" fill="#ffda64"/>
+              <path d="M177 83h-28a13 13 0 0 0 0 26h28Z" fill="#fff4bf"/>
+              <circle cx="150" cy="96" r="3" fill="#26233a"/>
+              <path d="M61 77h38" stroke="white" stroke-width="5"/>
+            </g>
+            <path d="M31 29v18m-9-9h18m151 50v14m-7-7h14"/>
+          </svg>
+          <h2>Manage your baon <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></h2>
           <p>Record each allowance and check how much you have left.</p>
-        </article>
-        <article>
-          <svg class="tile" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 3h20v26l-5-3-5 3-5-3-5 3zM11 10h10m-10 5h10m-10 5h5"/></svg>
-          <h2>Log expenses</h2>
+        </a>
+        <a class="feature" href="assets/09-add-expense.png">
+          <svg class="picture" viewBox="0 0 220 150" aria-hidden="true">
+            <g transform="rotate(9 107 75)">
+              <path d="M64 16h85v118l-14-9-15 9-14-9-14 9-14-9-14 9Z" fill="#fffefa"/>
+              <path d="M79 44h22m-22 13h38m-38 13h22m-22 29h55" />
+              <path d="M79 85h55" stroke-dasharray="4 6"/>
+              <path d="M127 31q16 14 0 28-17-13 0-28Z" fill="#ffbd7e"/>
+            </g>
+            <g class="pencil" transform="rotate(36 149 81)">
+              <rect x="137" y="23" width="24" height="92" rx="5" fill="#ffca5b"/>
+              <path d="M137 40V27q0-6 6-6h12q6 0 6 6v13Z" fill="#ff978a"/>
+              <path d="M137 41h24v10h-24z" fill="white"/>
+              <path d="M137 112l12 21 12-21Z" fill="#ffebbd"/>
+              <path d="M149 55v50m-4 21h8"/>
+            </g>
+            <path d="M35 46v18m-9-9h18m141 36v14m-7-7h14"/>
+          </svg>
+          <h2>Log expenses <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></h2>
           <p>Quickly add lunch, jeepney fares, school supplies, and load.</p>
-        </article>
-        <article>
-          <svg class="tile" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26h24M6 26v-9h5v9m3 0V11h5v15m3 0V5h5v21"/></svg>
-          <h2>See spending trends</h2>
+        </a>
+        <a class="feature" href="assets/15-reports.png">
+          <svg class="picture" viewBox="0 0 220 150" aria-hidden="true">
+            <g transform="rotate(-5 105 74)">
+              <rect x="43" y="26" width="133" height="105" rx="14" fill="#9880ed"/>
+              <rect x="43" y="19" width="133" height="105" rx="14" fill="#fffefa"/>
+              <path d="M44 44h131M57 32h1m9 0h1m9 0h1"/>
+              <g class="bars">
+                <rect x="62" y="79" width="22" height="25" rx="4" fill="#f6a46e"/>
+                <rect x="98" y="67" width="22" height="37" rx="4" fill="#af97fc"/>
+                <rect x="134" y="55" width="22" height="49" rx="4" fill="#91e2c2"/>
+              </g>
+            </g>
+            <path d="M177 6q0 21 20 23-19 2-20 22-3-20-21-22 19-3 21-23Z" fill="#ffda64"/>
+            <path d="M27 91v16m-8-8h16"/>
+          </svg>
+          <h2>See spending trends <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></h2>
           <p>Compare weeks and see which categories cost you the most.</p>
-        </article>
-        <article>
-          <svg class="tile" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11q2-2 5-3m5-1.5Q22 5 29 11M7 16q3-2 6-2.5m6 0q3 .5 6 2.5M11 21q4-3 9-1M16 26h.1M4 3l24 26"/></svg>
-          <h2>Works offline</h2>
-          <p>Keep records on your phone. No account or mobile data needed.</p>
-        </article>
+        </a>
       </div>
     </section>
 
-    <section id="screenshots" class="wrap" aria-labelledby="gallery-title">
-      <div class="gallery-header">
+    <section id="screenshots" aria-labelledby="gallery-title">
+      <div class="gallery-header wrap">
         <h2 id="gallery-title">Inside Gastoskwela</h2>
         <div class="controls" hidden>
+          <button id="play" class="icon-button" aria-label="Pause slideshow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/><path d="M6 4v16l13-8Z" fill="currentColor"/></svg></button>
           <button class="icon-button" aria-label="Previous screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
           <button class="icon-button" aria-label="Next screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </div>
@@ -129,6 +183,11 @@
   <dialog aria-label="Screenshot preview">
     <button class="icon-button" aria-label="Close preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
     <img alt="">
+    <div class="pager">
+      <button class="icon-button" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+      <span aria-live="polite"></span>
+      <button class="icon-button" aria-label="Next screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </div>
   </dialog>
 </body>
 </html>
