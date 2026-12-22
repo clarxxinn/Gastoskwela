@@ -2,7 +2,7 @@
 
 # Gastoskwela screenshots · 1.3.3
 
-[Back to Gastoskwela](../README.md) · [View the full-size logo](../documentation/gastoskwela-logo.png) · [Download the 1.3.3 debug APK](../apk/Gastoskwela-v1.3.3-debug.apk?raw=true)
+[Back to Gastoskwela](../README.md) · [View the full-size logo](../documentation/gastoskwela-logo.png) · [Download v1.3.3 APK](../apk/Gastoskwela-v1.3.3.apk?raw=true)
 
 Select a screen to see it at full size. These Android renders show sample records. The same ₱2,000 in allowances and ₱760 in spending leave ₱1,240 on Home, Allowance, and History.
 

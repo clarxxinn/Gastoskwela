@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="apk/Gastoskwela-v1.3.3-debug.apk?raw=true">Download v1.3.3 debug APK</a></strong> ·
+  <strong><a href="apk/Gastoskwela-v1.3.3.apk?raw=true">Download v1.3.3 APK</a></strong> ·
   <a href="screenshots/README.md">View all 15 screens</a> ·
   <a href="#build-and-test">Build and test</a>
 </p>
@@ -29,7 +29,7 @@ The [splash screen](screenshots/01-splash.png) now scales the kitten and Gastosk
 
 ## Install or update
 
-1. Download [Gastoskwela-v1.3.3-debug.apk](apk/Gastoskwela-v1.3.3-debug.apk?raw=true) on your Android device.
+1. Download [Gastoskwela-v1.3.3.apk](apk/Gastoskwela-v1.3.3.apk?raw=true) on your Android device.
 2. Open the file. If Android prompts you, allow the browser or file manager you used to install the APK.
 3. Choose **Install** for a new installation or **Update** if you have the repository’s v1.2.1, v1.3.0, v1.3.1, or v1.3.2 build. These builds share the v1.3.3 signing certificate.
 
@@ -42,9 +42,9 @@ Run the command for your system from the folder containing the downloaded file.
 
 | System | Command |
 | --- | --- |
-| Linux | `sha256sum Gastoskwela-v1.3.3-debug.apk` |
-| macOS | `shasum -a 256 Gastoskwela-v1.3.3-debug.apk` |
-| Windows PowerShell | `Get-FileHash .\Gastoskwela-v1.3.3-debug.apk -Algorithm SHA256` |
+| Linux | `sha256sum Gastoskwela-v1.3.3.apk` |
+| macOS | `shasum -a 256 Gastoskwela-v1.3.3.apk` |
+| Windows PowerShell | `Get-FileHash .\Gastoskwela-v1.3.3.apk -Algorithm SHA256` |
 
 The SHA-256 value should match the following checksum, ignoring letter case.
 
