@@ -1,8 +1,8 @@
-<img src="../documentation/gastoskwela-logo.png" width="80" alt="Gastoskwela kitten wearing a graduation cap">
+<img src="../docs/assets/gastoskwela-logo.png" width="80" alt="Gastoskwela kitten wearing a graduation cap">
 
 # Gastoskwela screenshots · 1.3.3
 
-[Back to Gastoskwela](../README.md) · [View the full-size logo](../documentation/gastoskwela-logo.png) · [Download v1.3.3 APK](../apk/Gastoskwela-v1.3.3.apk?raw=true)
+[Back to Gastoskwela](../README.md) · [View the full-size logo](../docs/assets/gastoskwela-logo.png) · [Download v1.3.3 APK](https://github.com/clarxxinn/Gastoskwela/raw/refs/tags/v1.3.3/apk/Gastoskwela-v1.3.3.apk)
 
 Select a screen to see it at full size. These Android renders show sample records. The same ₱2,000 in allowances and ₱760 in spending leave ₱1,240 on Home, Allowance, and History.
 
@@ -47,9 +47,11 @@ Select a screen to see it at full size. These Android renders show sample record
 Run this command from the repository root to refresh the renders locally.
 
 ```sh
-sh gradlew :app:testDebugUnitTest --tests '*GastoskwelaScreensTest' --rerun-tasks
+./gradlew :app:testDebugUnitTest --tests '*GastoskwelaScreensTest' --rerun-tasks
 ```
 
 The test writes `01.png` through `15.png`, `compact.png`, and `school.png` to `app/build/gastoskwela/`. The last two correspond to gallery images 16 and 17. Dates follow the test device’s calendar.
 
-The same command renders `gastoskwela-logo.png` from the app’s [header icon](../app/src/main/res/drawable/ic_brand.xml). Copy it from `app/build/gastoskwela/` to `documentation/` to refresh the logo in both READMEs. The 512 × 512 PNG has transparent corners and no outer margin.
+The same command renders `gastoskwela-logo.png` from the app’s [header icon](../app/src/main/res/drawable/ic_brand.xml). Copy it from `app/build/gastoskwela/` to `docs/assets/` to refresh the logo on the website and in both READMEs. The 512 × 512 PNG has transparent corners and no outer margin.
+
+When a screenshot changes, replace its numbered PNG here and the matching file in `docs/assets/` if the website uses it. Review each image for personal data before publishing.

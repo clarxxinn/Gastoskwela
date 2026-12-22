@@ -1,17 +1,25 @@
+# Android Studio and local SDK settings
+/.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
 local.properties
+/captures/
+.DS_Store
 
-**/build/
+# Gradle, Kotlin and native build output
+.gradle/
+.kotlin/
+build/
+.externalNativeBuild/
+.cxx/
+/app/release/
+*.aab
+*-debug.apk
+
+# Keep private signing material off GitHub
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Local working files from earlier versions
+/documentation/
