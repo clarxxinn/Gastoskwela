@@ -65,7 +65,6 @@ h1 { font-size: clamp(48px, 6.35vw, 86px); letter-spacing: -.055em; line-height:
 
 .phone img { user-select: none }
 .showcase { min-width: 0 }
-.pager { display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 900 }
 mark { color: var(--ink); background: #ffebaf; font-weight: 800; border-radius: 8px; padding: 0 .23em }
 mark:nth-of-type(2) { background: #eadfff }
 mark:nth-of-type(3) { background: #c8efdf }
@@ -84,18 +83,6 @@ mark:nth-of-type(3) { background: #c8efdf }
 #screenshots { position: relative; padding-block: clamp(14px, 1.7vw, 26px) }
 .gallery { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(200px, 18vw, 256px); gap: clamp(14px, 1.5vw, 22px); overflow-x: auto; padding: 8px 0 10px; scrollbar-width: none }
 .gallery::-webkit-scrollbar { display: none }
-.controls button { position: absolute; z-index: 1; border-radius: 50%; background: #fffef9f5; box-shadow: 0 2px 6px #24223c26; transition: opacity .2s, background .2s }
-.controls button:nth-child(2) { left: 12px; top: calc(50% - 22px) }
-.controls button:last-child { right: 12px; top: calc(50% - 22px) }
-#play { right: 12px; bottom: 8%; width: 40px; height: 40px; padding: 8px }
-#play svg { width: 20px; height: 20px }
-@media (hover: hover) {
-  #screenshots:not(:hover):not(:focus-within) .controls button:not(#play) { opacity: 0; pointer-events: none }
-}
-@media (hover: none) {
-  .controls button:not(#play):not(:focus-visible) { opacity: 0; pointer-events: none }
-}
-#play[aria-label^=Pause] path:last-child, #play[aria-label^=Play] path:first-child { display: none }
 .gallery a { cursor: zoom-in }
 .gallery img { width: 100%; height: auto; display: block; border: var(--line); border-radius: 9% / 4.2%; box-shadow: 0 4px var(--ink); transition: transform .25s }
 .gallery a:hover img { transform: translateY(-5px); border-color: var(--purple); box-shadow: 0 4px var(--purple) }
@@ -104,19 +91,18 @@ dialog { padding: 0; background: transparent; border: none; overflow: visible }
 dialog::backdrop { background: #141129cc }
 dialog img { display: block; max-width: 88vw; margin: auto; max-height: calc(100vh - 130px); max-height: calc(100dvh - 130px); touch-action: pan-y pinch-zoom; border-radius: 7% / 3.25% }
 dialog > button { position: absolute; top: -12px; right: -12px }
-.pager { margin-top: 18px; color: white; font-size: 18px }
-.pager span { text-align: center; width: 138px }
-.pager button { color: var(--ink) }
+.caption { display: block; margin-top: 14px; color: white; font-size: 18px; font-weight: 900; text-align: center }
 body:has(dialog[open]) { overflow: hidden }
 
 /* Installation and questions */
-#faq { border-block: 1px solid #dcd4c3; padding: clamp(20px, 2vw, 30px) 0 6px }
-#faq-title { margin-bottom: 6px; font-size: clamp(30px, 3.5vw, 40px) }
+#faq { display: grid; grid-template-columns: 44% 1fr; align-items: center; gap: 4%; border-block: 1px solid #dcd4c3; padding-block: clamp(18px, 2vw, 30px) }
+#faq-title { text-align: center }
+.answer { overflow: hidden }
 details + details { border-top: 1px solid #dcd4c3 }
 summary { padding: 14px 0; font-size: 20px; font-weight: 900; list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px }
 summary::-webkit-details-marker { display: none }
-summary::after { content: '+'; font-size: 26px; line-height: 1; color: var(--purple) }
-details[open] summary::after { content: '−' }
+summary::after { content: ''; flex: none; width: 16px; height: 16px; background: linear-gradient(var(--purple) 0 0) center / 100% 3px no-repeat, linear-gradient(var(--purple) 0 0) center / 3px 100% no-repeat; transition: background-size .24s }
+details[open]:not(.closing) summary::after { background-size: 100% 3px, 3px 0 }
 details p { text-wrap: pretty }
 details p + p { margin-top: 8px }
 details p:last-child { padding-bottom: 16px }
@@ -158,6 +144,7 @@ footer .brand { margin-right: auto; font-size: 22px }
   .picture { width: 100%; grid-row: span 2 }
   .feature h2 { margin: 0 0 6px; align-self: end; font-size: 20px }
   .feature p { align-self: start }
+  #faq { grid-template-columns: 1fr; gap: 10px }
   footer { flex-wrap: wrap; font-size: 15px; gap: 20px }
   footer .brand { width: 100% }
 }
@@ -208,7 +195,7 @@ footer .brand { margin-right: auto; font-size: 22px }
   .download:hover svg, .install:hover svg { animation: tap .55s ease-in-out 2 }
   nav a { transition: color .2s, transform .2s }
   nav a:hover { transform: translateY(-2px) }
-  #menu[aria-expanded=true] + nav, details[open] p { animation: arrive .28s ease-out }
+  #menu[aria-expanded=true] + nav { animation: arrive .28s ease-out }
   .revealed { animation: arrive .6s ease-out backwards }
   .feature:nth-child(2) { animation-delay: .09s }
   .feature:nth-child(3) { animation-delay: .18s }

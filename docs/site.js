@@ -12,11 +12,44 @@ document.addEventListener('keydown', event => {
     menu.focus();
   }
 });
-document.querySelector('.install').addEventListener('click', () => {
-  document.querySelector('#install').open = true;
-});
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Keep native details behavior without JS. While closing, keep the answer
+// rendered until the animation ends. Reverse it if the user taps again.
+for (const item of document.querySelectorAll('#faq details')) {
+  const answer = item.querySelector('.answer');
+  let motion;
+  item.querySelector('summary').addEventListener('click', event => {
+    if (reduced.matches || !answer.animate) return;
+    event.preventDefault();
+    if (motion) {
+      item.classList.toggle('closing');
+      motion.reverse();
+      return;
+    }
+    const closing = item.open;
+    item.open = true;
+    item.classList.toggle('closing', closing);
+    motion = answer.animate([
+      { height: '0px', opacity: 0 },
+      { height: answer.scrollHeight + 'px', opacity: 1 }
+    ], {
+      duration: 300,
+      easing: 'ease-in-out',
+      direction: closing ? 'reverse' : 'normal'
+    });
+    motion.onfinish = () => {
+      item.open = !item.classList.contains('closing');
+      item.classList.remove('closing');
+      motion = null;
+    };
+  });
+}
+document.querySelector('.install').addEventListener('click', () => {
+  const item = document.querySelector('#install');
+  if (!item.open || item.classList.contains('closing')) item.querySelector('summary').click();
+});
 const gallery = document.querySelector('.gallery');
 const screens = [...gallery.querySelectorAll('a')];
 const preview = document.querySelector('dialog');
@@ -63,12 +96,7 @@ art.addEventListener('pointerleave', () => {
 
 // Continue past the last screen without an empty edge or a change of direction.
 // Only the original set is exposed to keyboard and screen reader navigation.
-const controls = document.querySelector('.controls');
-const [play, previous, next] = controls.querySelectorAll('button');
-let playing = !reduced.matches;
-let visible = false;
-let interacting = false;
-let resumeTimer;
+let visible = true;
 let frame, lastTime, position;
 let cycle;
 function sizeStrip() {
@@ -93,58 +121,14 @@ function glide(time) {
 }
 function syncPlayback() {
   cancelAnimationFrame(frame);
-  play.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
-  if (playing && visible && !interacting && !document.hidden && !preview.open) {
+  if (visible && !reduced.matches && !document.hidden) {
     position = gallery.scrollLeft;
     lastTime = performance.now();
     frame = requestAnimationFrame(glide);
   }
 }
-function pause() {
-  playing = false;
-  syncPlayback();
-}
-play.addEventListener('click', () => {
-  playing = !playing;
-  syncPlayback();
-});
-// Swiping up the page should not permanently turn off the moving strip.
-function holdStrip() {
-  clearTimeout(resumeTimer);
-  interacting = true;
-  syncPlayback();
-}
-function releaseStrip() {
-  if (!interacting) return;
-  clearTimeout(resumeTimer);
-  resumeTimer = setTimeout(() => {
-    interacting = false;
-    syncPlayback();
-  }, 700);
-}
-gallery.addEventListener('pointerdown', holdStrip);
-window.addEventListener('pointerup', releaseStrip);
-window.addEventListener('pointercancel', releaseStrip);
-gallery.addEventListener('scroll', releaseStrip, { passive: true });
-gallery.addEventListener('focusin', event => {
-  if (event.target.matches(':focus-visible')) pause();
-});
-gallery.addEventListener('keydown', pause);
-gallery.addEventListener('wheel', event => {
-  if (event.deltaX || event.shiftKey) pause();
-}, { passive: true });
 document.addEventListener('visibilitychange', syncPlayback);
-reduced.addEventListener('change', pause);
-for (const button of [previous, next]) {
-  button.addEventListener('click', () => {
-    pause();
-    const step = cycle / screens.length;
-    if (button === previous && gallery.scrollLeft < step) gallery.scrollLeft += cycle;
-    if (button === next && gallery.scrollLeft >= cycle - .5) gallery.scrollLeft -= cycle;
-    gallery.scrollBy({ left: button === next ? step : -step, behavior: reduced.matches ? 'auto' : 'smooth' });
-  });
-}
-controls.hidden = false;
+reduced.addEventListener('change', syncPlayback);
 syncPlayback();
 
 if ('IntersectionObserver' in window) {
@@ -163,9 +147,7 @@ if ('IntersectionObserver' in window) {
     }
   }, { threshold: .12 });
   observer.observe(gallery);
-  document.querySelectorAll('.feature, #faq h2, details').forEach(item => observer.observe(item));
-} else {
-  play.hidden = true;
+  document.querySelectorAll('.feature, #faq-title').forEach(item => observer.observe(item));
 }
 
 if (preview.showModal) {
@@ -181,15 +163,10 @@ if (preview.showModal) {
     index = screens.findIndex(a => a.href === link.href);
     browse(0);
     preview.showModal();
-    syncPlayback();
   });
-  preview.addEventListener('close', syncPlayback);
   preview.querySelector('button').addEventListener('click', () => preview.close());
   preview.addEventListener('click', event => {
     if (event.target === preview) preview.close();
-  });
-  preview.querySelectorAll('.pager button').forEach((button, i) => {
-    button.addEventListener('click', () => browse(i ? 1 : -1));
   });
   preview.addEventListener('keydown', event => {
     if (event.key === 'ArrowLeft') browse(-1);

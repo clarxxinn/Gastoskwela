@@ -12,8 +12,8 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/gastoskwela-logo.png">
   <link rel="preload" as="font" href="assets/nunito_900.ttf" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=5">
-  <script defer src="site.js?v=4"></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script defer src="site.js?v=6"></script>
 </head>
 <body id="top">
   <header class="wrap">
@@ -136,11 +136,6 @@
     </section>
 
     <section id="screenshots" aria-label="App screenshots">
-      <div class="controls" hidden>
-        <button id="play" class="icon-button" aria-label="Pause slideshow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/><path d="M6 4v16l13-8Z" fill="currentColor"/></svg></button>
-        <button class="icon-button" aria-label="Previous screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-        <button class="icon-button" aria-label="Next screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-      </div>
       <div class="gallery" tabindex="0" role="group" aria-label="App screenshots, scroll or select to enlarge">
         <a href="assets/07-home.png" data-screen="Home"><img loading="lazy" src="assets/07-home.png" width="380" height="818" alt="Balance and recent purchases"></a>
         <a href="assets/09-add-expense.png" data-screen="Add expense"><img loading="lazy" src="assets/09-add-expense.png" width="380" height="818" alt="Expense form with category choices"></a>
@@ -154,14 +149,31 @@
     <section id="faq" class="wrap" aria-labelledby="faq-title">
       <h2 id="faq-title">Common questions</h2>
       <div>
-        <details id="install" open>
+        <details id="install">
           <summary>How do I install Gastoskwela?</summary>
-          <p>On a phone running Android 8.0 or later, tap <a class="apk-link" href="https://github.com/clarxxinn/Gastoskwela/raw/refs/tags/v1.3.3/apk/Gastoskwela-v1.3.3.apk">Download APK</a>. Open the file from Downloads. If Android asks, allow this browser or file manager to install apps, then tap <strong>Install</strong>. You can turn that permission off afterward.</p>
-          <p>The GitHub build is debug-signed. You can check the version and checksum in the <a href="https://github.com/clarxxinn/Gastoskwela/releases/latest">release notes</a>.</p>
+          <div class="answer">
+            <p>On a phone running Android 8.0 or later, tap <a class="apk-link" href="https://github.com/clarxxinn/Gastoskwela/raw/refs/tags/v1.3.3/apk/Gastoskwela-v1.3.3.apk">Download APK</a>. Open the file from Downloads. If Android asks, allow this browser or file manager to install apps, then tap <strong>Install</strong>. You can turn that permission off afterward.</p>
+            <p>The GitHub build is debug-signed. You can check the version and checksum in the <a href="https://github.com/clarxxinn/Gastoskwela/releases/latest">release notes</a>.</p>
+          </div>
         </details>
-        <details><summary>Is it free?</summary><p>Yes. You can use every feature without paying or creating an account.</p></details>
-        <details><summary>Where are my records stored?</summary><p>Your records are stored on your phone. Android may back up the app depending on your device settings. Tap the eye on Home or Allowance to hide amounts on screen.</p></details>
-        <details><summary>How do I update the app?</summary><p>Open the latest APK and choose <strong>Update</strong>. If Android says the apps are incompatible, check the <a href="https://github.com/clarxxinn/Gastoskwela/releases/latest">release notes</a> first. Uninstalling can erase your records.</p></details>
+        <details>
+          <summary>Is it free?</summary>
+          <div class="answer">
+            <p>Yes. You can use every feature without paying or creating an account.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Where are my records stored?</summary>
+          <div class="answer">
+            <p>Your records are stored on your phone. Android may back up the app depending on your device settings. Tap the eye on Home or Allowance to hide amounts on screen.</p>
+          </div>
+        </details>
+        <details>
+          <summary>How do I update the app?</summary>
+          <div class="answer">
+            <p>Open the latest APK and choose <strong>Update</strong>. If Android says the apps are incompatible, check the <a href="https://github.com/clarxxinn/Gastoskwela/releases/latest">release notes</a> first. Uninstalling can erase your records.</p>
+          </div>
+        </details>
       </div>
     </section>
   </main>
@@ -174,11 +186,7 @@
   <dialog aria-label="Screenshot preview">
     <button class="icon-button" aria-label="Close preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
     <img alt="">
-    <div class="pager">
-      <button class="icon-button" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-      <span aria-live="polite"></span>
-      <button class="icon-button" aria-label="Next screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-    </div>
+    <span class="caption" aria-live="polite"></span>
   </dialog>
 </body>
 </html>
