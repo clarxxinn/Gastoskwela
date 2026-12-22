@@ -12,8 +12,8 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/gastoskwela-logo.png">
   <link rel="preload" as="font" href="assets/nunito_900.ttf" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2">
-  <script defer src="site.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="site.js?v=3"></script>
 </head>
 <body id="top">
   <header class="wrap">
@@ -141,22 +141,19 @@
       </div>
     </section>
 
-    <section id="screenshots" aria-labelledby="gallery-title">
-      <div class="gallery-header wrap">
-        <h2 id="gallery-title">Inside Gastoskwela</h2>
-        <div class="controls" hidden>
-          <button id="play" class="icon-button" aria-label="Pause slideshow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/><path d="M6 4v16l13-8Z" fill="currentColor"/></svg></button>
-          <button class="icon-button" aria-label="Previous screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-          <button class="icon-button" aria-label="Next screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-        </div>
+    <section id="screenshots" aria-label="App screenshots">
+      <div class="controls" hidden>
+        <button id="play" class="icon-button" aria-label="Pause slideshow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/><path d="M6 4v16l13-8Z" fill="currentColor"/></svg></button>
+        <button class="icon-button" aria-label="Previous screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <button class="icon-button" aria-label="Next screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
       </div>
       <div class="gallery" tabindex="0" role="group" aria-label="App screenshots, scroll or select to enlarge">
-        <a href="assets/07-home.png"><img loading="lazy" src="assets/07-home.png" width="380" height="818" alt="Balance and recent purchases">Home</a>
-        <a href="assets/09-add-expense.png"><img loading="lazy" src="assets/09-add-expense.png" width="380" height="818" alt="Expense form with category choices">Add expense</a>
-        <a href="assets/11-allowance.png"><img loading="lazy" src="assets/11-allowance.png" width="380" height="818" alt="Allowance amounts and sources">Allowance</a>
-        <a href="assets/15-reports.png"><img loading="lazy" src="assets/15-reports.png" width="380" height="818" alt="Weekly spending chart and category breakdown">Reports</a>
-        <a href="assets/08-expenses.png"><img loading="lazy" src="assets/08-expenses.png" width="380" height="818" alt="Searchable expense records grouped by day">Expenses</a>
-        <a href="assets/14-history.png"><img loading="lazy" src="assets/14-history.png" width="380" height="818" alt="Starting balance, income and spending">History</a>
+        <a href="assets/07-home.png" data-screen="Home"><img loading="lazy" src="assets/07-home.png" width="380" height="818" alt="Balance and recent purchases"></a>
+        <a href="assets/09-add-expense.png" data-screen="Add expense"><img loading="lazy" src="assets/09-add-expense.png" width="380" height="818" alt="Expense form with category choices"></a>
+        <a href="assets/11-allowance.png" data-screen="Allowance"><img loading="lazy" src="assets/11-allowance.png" width="380" height="818" alt="Allowance amounts and sources"></a>
+        <a href="assets/15-reports.png" data-screen="Reports"><img loading="lazy" src="assets/15-reports.png" width="380" height="818" alt="Weekly spending chart and category breakdown"></a>
+        <a href="assets/08-expenses.png" data-screen="Expenses"><img loading="lazy" src="assets/08-expenses.png" width="380" height="818" alt="Searchable expense records grouped by day"></a>
+        <a href="assets/14-history.png" data-screen="History"><img loading="lazy" src="assets/14-history.png" width="380" height="818" alt="Starting balance, income and spending"></a>
       </div>
     </section>
 

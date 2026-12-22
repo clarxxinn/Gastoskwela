@@ -25,7 +25,7 @@ function showScreen(container, link) {
   const image = container.querySelector('img');
   image.src = link.href;
   image.alt = link.querySelector('img').alt;
-  container.querySelector('span').textContent = link.textContent;
+  container.querySelector('span').textContent = link.dataset.screen;
   if (!reduced.matches) {
     image.animate([{ opacity: .4, scale: .98 }, { opacity: 1, scale: 1 }], { duration: 260 });
   }
@@ -81,7 +81,7 @@ const tabs = document.createElement('div');
 tabs.className = 'phone-tabs';
 examples.forEach((link, index) => {
   const tab = document.createElement('button');
-  tab.setAttribute('aria-label', 'Preview ' + link.textContent);
+  tab.setAttribute('aria-label', 'Preview ' + link.dataset.screen);
   swipe(tab, explore, () => explore(index - current));
   tabs.append(tab);
 });
@@ -104,20 +104,32 @@ art.addEventListener('pointerleave', () => {
   art.style.removeProperty('--yaw');
 });
 
-// Use one set of links for touch, keyboard and autoplay. Reverse at the ends
-// so the strip never jumps or introduces duplicate focus targets.
+// Continue past the last screen without an empty edge or a change of direction.
+// Only the original set is exposed to keyboard and screen reader navigation.
 const controls = document.querySelector('.controls');
 const [play, previous, next] = controls.querySelectorAll('button');
 let playing = !reduced.matches;
 let visible = false;
-let hovering = false;
+let interacting = false;
+let resumeTimer;
 let frame, lastTime, position;
-let direction = 1;
+let cycle;
+function sizeStrip() {
+  const step = screens[1].getBoundingClientRect().left - screens[0].getBoundingClientRect().left;
+  cycle = step * screens.length;
+  const needed = screens.length + Math.ceil(gallery.clientWidth / step) + 1;
+  while (gallery.childElementCount < needed) {
+    const copy = screens[gallery.childElementCount % screens.length].cloneNode(true);
+    copy.tabIndex = -1;
+    copy.setAttribute('aria-hidden', 'true');
+    gallery.append(copy);
+  }
+  position = gallery.scrollLeft % cycle;
+}
+sizeStrip();
+window.addEventListener('resize', sizeStrip);
 function glide(time) {
-  const end = gallery.scrollWidth - gallery.clientWidth;
-  position += direction * Math.min(64, time - lastTime) * .034;
-  if (position >= end || position <= 0) direction = position <= 0 ? 1 : -1;
-  position = Math.max(0, Math.min(end, position));
+  position = (position + Math.min(64, time - lastTime) * .042) % cycle;
   gallery.scrollLeft = position;
   lastTime = time;
   frame = requestAnimationFrame(glide);
@@ -125,8 +137,7 @@ function glide(time) {
 function syncPlayback() {
   cancelAnimationFrame(frame);
   play.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
-  gallery.classList.toggle('running', playing);
-  if (playing && visible && !hovering && !document.hidden && !preview.open) {
+  if (playing && visible && !interacting && !document.hidden && !preview.open) {
     position = gallery.scrollLeft;
     lastTime = performance.now();
     frame = requestAnimationFrame(glide);
@@ -140,35 +151,43 @@ play.addEventListener('click', () => {
   playing = !playing;
   syncPlayback();
 });
-for (const event of ['pointerdown', 'focusin', 'keydown']) gallery.addEventListener(event, pause);
+// Swiping up the page should not permanently turn off the moving strip.
+function holdStrip() {
+  clearTimeout(resumeTimer);
+  interacting = true;
+  syncPlayback();
+}
+function releaseStrip() {
+  if (!interacting) return;
+  clearTimeout(resumeTimer);
+  resumeTimer = setTimeout(() => {
+    interacting = false;
+    syncPlayback();
+  }, 700);
+}
+gallery.addEventListener('pointerdown', holdStrip);
+window.addEventListener('pointerup', releaseStrip);
+window.addEventListener('pointercancel', releaseStrip);
+gallery.addEventListener('scroll', releaseStrip, { passive: true });
+gallery.addEventListener('focusin', event => {
+  if (event.target.matches(':focus-visible')) pause();
+});
+gallery.addEventListener('keydown', pause);
 gallery.addEventListener('wheel', event => {
   if (event.deltaX || event.shiftKey) pause();
 }, { passive: true });
-gallery.addEventListener('pointerenter', event => {
-  hovering = event.pointerType === 'mouse';
-  syncPlayback();
-});
-gallery.addEventListener('pointerleave', () => {
-  hovering = false;
-  syncPlayback();
-});
 document.addEventListener('visibilitychange', syncPlayback);
 reduced.addEventListener('change', pause);
-function updateArrows() {
-  previous.disabled = gallery.scrollLeft < 2;
-  next.disabled = gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 2;
-}
 for (const button of [previous, next]) {
   button.addEventListener('click', () => {
     pause();
-    const step = screens[1].offsetLeft - screens[0].offsetLeft;
+    const step = cycle / screens.length;
+    if (button === previous && gallery.scrollLeft < step) gallery.scrollLeft += cycle;
+    if (button === next && gallery.scrollLeft >= cycle - .5) gallery.scrollLeft -= cycle;
     gallery.scrollBy({ left: button === next ? step : -step, behavior: reduced.matches ? 'auto' : 'smooth' });
   });
 }
 controls.hidden = false;
-gallery.addEventListener('scroll', updateArrows, { passive: true });
-window.addEventListener('resize', updateArrows);
-updateArrows();
 syncPlayback();
 
 if ('IntersectionObserver' in window) {
@@ -187,7 +206,7 @@ if ('IntersectionObserver' in window) {
     }
   }, { threshold: .12 });
   observer.observe(gallery);
-  document.querySelectorAll('.feature, .gallery-header, #faq h2, details').forEach(item => observer.observe(item));
+  document.querySelectorAll('.feature, #faq h2, details').forEach(item => observer.observe(item));
 } else {
   play.hidden = true;
 }
@@ -198,16 +217,15 @@ if (preview.showModal) {
     index = (index + step + screens.length) % screens.length;
     showScreen(preview, screens[index]);
   }
-  for (const link of document.querySelectorAll('.feature, .gallery a')) {
-    link.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      index = screens.findIndex(a => a.href === link.href);
-      browse(0);
-      preview.showModal();
-      syncPlayback();
-    });
-  }
+  document.addEventListener('click', event => {
+    const link = event.target.closest('.feature, .gallery a');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    index = screens.findIndex(a => a.href === link.href);
+    browse(0);
+    preview.showModal();
+    syncPlayback();
+  });
   preview.addEventListener('close', syncPlayback);
   preview.querySelector('button').addEventListener('click', () => preview.close());
   preview.addEventListener('click', event => {
