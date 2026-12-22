@@ -32,11 +32,9 @@ function showScreen(container, link) {
 }
 
 // Keep vertical scrolling and pinch zoom native while handling horizontal swipes.
-function swipe(target, move, tap) {
+function swipe(target, move) {
   let start;
-  let handled = false;
   target.addEventListener('pointerdown', event => {
-    handled = false;
     if (event.isPrimary) start = event;
   });
   target.addEventListener('pointercancel', () => { start = null; });
@@ -46,53 +44,12 @@ function swipe(target, move, tap) {
     const dy = event.clientY - start.clientY;
     start = null;
     if (Math.abs(dx) > Math.max(32, Math.abs(dy))) {
-      handled = true;
       move(dx < 0 ? 1 : -1);
-    } else if (tap && event.pointerType === 'touch' && Math.hypot(dx, dy) < 12) {
-      // Some browsers suppress the synthesized click just after a swipe.
-      handled = true;
-      tap();
     }
-  });
-  target.addEventListener('click', event => {
-    if (!handled || event.detail === 0) tap?.();
-    handled = false;
   });
 }
 
 const art = document.querySelector('.art');
-const showcase = document.querySelector('.showcase');
-const phone = art.querySelector('button');
-const tour = document.querySelector('.tour');
-const examples = ['07-home', '08-expenses', '11-allowance', '15-reports']
-  .map(name => screens.find(a => a.href.endsWith('/' + name + '.png')));
-let current = 0;
-function explore(step) {
-  current = (current + step + examples.length) % examples.length;
-  showScreen(showcase, examples[current]);
-}
-phone.hidden = tour.hidden = false;
-showcase.addEventListener('pointerdown', event => {
-  if (event.pointerType === 'touch') art.querySelector('.rig').classList.add('exploring');
-});
-swipe(phone, explore, () => explore(1));
-// The four main screens share the same bottom bar in the Android renders.
-const tabs = document.createElement('div');
-tabs.className = 'phone-tabs';
-examples.forEach((link, index) => {
-  const tab = document.createElement('button');
-  tab.setAttribute('aria-label', 'Preview ' + link.dataset.screen);
-  swipe(tab, explore, () => explore(index - current));
-  tabs.append(tab);
-});
-phone.after(tabs);
-tour.querySelectorAll('button').forEach((button, i) => {
-  button.addEventListener('click', () => explore(i ? 1 : -1));
-});
-showcase.addEventListener('keydown', event => {
-  if (event.key === 'ArrowLeft') explore(-1);
-  if (event.key === 'ArrowRight') explore(1);
-});
 art.addEventListener('pointermove', event => {
   if (reduced.matches || event.pointerType !== 'mouse') return;
   const rect = art.getBoundingClientRect();
